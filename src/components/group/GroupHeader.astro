@@ -99,6 +99,11 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
     // Place the list just inside the panel, which starts at the header's bottom edge.
     const offset = header.getBoundingClientRect().bottom - li.getBoundingClientRect().top;
     sub.style.top = `${offset + PAD_TOP}px`;
+    // Every menu's content starts at the same spot (where About Us sits, under
+    // the first dropdown), so nothing jumps sideways when switching menus.
+    const firstLi = subToggles[0]?.closest<HTMLElement>('.g-has-sub');
+    const shift = firstLi ? firstLi.getBoundingClientRect().left - li.getBoundingClientRect().left : 0;
+    sub.style.left = `${shift - 20}px`;
     flyout.style.height = `${sub.offsetHeight + PAD_TOP + PAD_BOTTOM}px`;
     header.classList.add('has-flyout');
   };

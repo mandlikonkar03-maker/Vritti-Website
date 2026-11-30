@@ -15,3 +15,68 @@ export const mainNav = [
   { label: 'News', href: '/news' },
   { label: 'Contact Us', href: '/contact-us' },
 ];
+
+// Site-wide footer (src/components/SiteFooter.astro), the same on every page.
+// '#' marks a page or profile that does not exist yet: swap in the real link later.
+export const footer = {
+  blurb: 'Vritti Solutions Ltd. Technology and media solutions for businesses across India.',
+  social: [
+    { label: 'Instagram', icon: 'instagram', href: '#' },
+    { label: 'Facebook', icon: 'facebook', href: '#' },
+    { label: 'LinkedIn', icon: 'linkedin', href: '#' },
+  ],
+  columns: [
+    [
+      {
+        title: 'About us',
+        links: [
+          { label: 'Our Journey', href: '/about-us#journey' },
+          { label: 'Leadership', href: '/meet-our-management' },
+          { label: 'From The Founder', href: '/meet-our-management/veerendra-jamdade' },
+        ],
+      },
+      {
+        title: 'Business',
+        links: [
+          { label: 'Vritti Solutions', href: '/technology/ekatm-erp' },
+          { label: 'Vritti I Media', href: '/#businesses' },
+          { label: 'Mindwave Media', href: '/#businesses' },
+        ],
+      },
+    ],
+    [
+      {
+        title: 'Quick links',
+        links: [
+          { label: 'Ekatm', href: '/technology/ekatm-erp' },
+          { label: 'AdatSoft', href: '#' },
+          { label: 'PetroSoft India', href: '#' },
+          { label: 'Simplify Practices', href: '#' },
+        ],
+      },
+    ],
+    [
+      {
+        title: 'Media & marketing',
+        links: [
+          { label: 'Audiowala Bus Stand', href: '#' },
+          { label: 'OOH Advertising', href: '#' },
+          { label: '360 Marketing', href: '#' },
+        ],
+      },
+    ],
+  ],
+  main: [
+    { label: 'Careers', href: '/careers' },
+    { label: 'Awards', href: '/#awards' },
+    { label: 'Vritti Foundation', href: '/#foundation' },
+    { label: 'Newsroom', href: '/news' },
+    { label: 'Contact Us', href: '#' },
+    { label: 'Downloads', href: '#' },
+  ],
+  legal: [
+    { label: 'Cookie Policy', href: '#' },
+    { label: 'Terms & Conditions', href: '#' },
+    { label: 'Privacy Notice', href: '#' },
+  ],
+};

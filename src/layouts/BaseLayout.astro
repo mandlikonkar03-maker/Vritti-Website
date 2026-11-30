@@ -1,17 +1,14 @@
 ---
 import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import '../styles/global.css';
 
 interface Props {
   title: string;
   description?: string;
-  /** Extra links shown first in the footer nav, e.g. "Back to Technology". */
-  footerLinks?: { label: string; href: string }[];
-  footerTagline?: string;
 }
 
-const { title, description = 'Vritti Solutions', footerLinks = [], footerTagline } = Astro.props;
+const { title, description = 'Vritti Solutions' } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -35,6 +32,6 @@ const { title, description = 'Vritti Solutions', footerLinks = [], footerTagline
     <main id="main">
       <slot />
     </main>
-    <Footer extraLinks={footerLinks} tagline={footerTagline} />
+    <SiteFooter />
   </body>
 </html>

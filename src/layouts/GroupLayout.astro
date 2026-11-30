@@ -8,11 +8,11 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description?: string;
-  // false hides the team-photo strip above the footer on this page.
+  // true shows the team-photo strip above the footer (only the home page uses it).
   footerStrip?: boolean;
 }
 
-const { title, description = 'Vritti Group', footerStrip = true } = Astro.props;
+const { title, description = 'Vritti Group', footerStrip = false } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">

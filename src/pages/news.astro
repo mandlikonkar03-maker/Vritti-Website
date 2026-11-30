@@ -65,6 +65,7 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
       <div class="n-tabs" role="tablist" aria-label="Newsroom sections">
         <button type="button" role="tab" class="n-tab" data-tab="news" aria-selected="true" aria-controls="news-list">News &amp; PR</button>
         <button type="button" role="tab" class="n-tab" data-tab="media" aria-selected="false" aria-controls="news-list">Media Coverage</button>
+        <span class="n-tab-ind" aria-hidden="true"></span>
       </div>
     </div>
   </section>
@@ -92,6 +93,7 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
         </div>
       </div>
 
+      <div class="n-content" data-content>
       <div class="n-latest" data-latest-wrap>
         <h2 class="n-h2" data-latest-title>Latest news</h2>
         {entries.map((e) => (
@@ -135,6 +137,7 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 
       <p class="n-empty" data-empty hidden>No articles match your search. Try another word or category.</p>
       <div class="n-more-wrap"><button type="button" class="n-more" data-more hidden>Load more news</button></div>
+      </div>
     </div>
   </section>
 </GroupLayout>
@@ -194,15 +197,58 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
     more.hidden = shown >= rest.length;
   }
 
-  tabs.forEach((t) =>
-    t.addEventListener('click', () => {
-      tab = t.dataset.tab!;
-      tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
-      history.replaceState(null, '', tab === 'media' ? '#media-coverage' : location.pathname);
-      shown = pageSize;
+  // Smooth tab switch: the blue pill slides to the chosen tab, the list fades out,
+  // swaps, then the cards fade up one after another.
+  const tabBar = document.querySelector<HTMLElement>('.n-tabs')!;
+  const indicator = tabBar.querySelector<HTMLElement>('.n-tab-ind')!;
+  const content = root.querySelector<HTMLElement>('[data-content]')!;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const OUT_MS = 200;
+  let switching = 0;
+
+  function moveIndicator() {
+    const active = tabs.find((x) => x.dataset.tab === tab)!;
+    indicator.style.width = `${active.offsetWidth}px`;
+    indicator.style.transform = `translateX(${active.offsetLeft - 4}px)`;
+  }
+
+  function animateIn() {
+    const items = [
+      ...root.querySelectorAll<HTMLElement>('.n-feature:not([hidden]), .n-card:not([hidden])'),
+    ];
+    items.forEach((el, i) => {
+      el.classList.remove('n-enter');
+      el.style.setProperty('--d', `${Math.min(i, 8) * 60}ms`);
+      void el.offsetWidth; // restart the animation
+      el.classList.add('n-enter');
+    });
+  }
+
+  function switchTab(next: string) {
+    if (next === tab) return;
+    tab = next;
+    tabs.forEach((x) => x.setAttribute('aria-selected', String(x.dataset.tab === tab)));
+    history.replaceState(null, '', tab === 'media' ? '#media-coverage' : location.pathname);
+    shown = pageSize;
+    moveIndicator();
+    if (reduceMotion) { render(); return; }
+
+    const run = ++switching;
+    // Keep the page height while the list is swapped, so the page doesn't jump.
+    content.style.minHeight = `${content.offsetHeight}px`;
+    root.classList.add('is-leaving');
+    setTimeout(() => {
+      if (run !== switching) return;
       render();
-    }),
-  );
+      root.classList.remove('is-leaving');
+      animateIn();
+      setTimeout(() => { if (run === switching) content.style.minHeight = ''; }, 500);
+    }, OUT_MS);
+  }
+
+  tabs.forEach((t) => t.addEventListener('click', () => switchTab(t.dataset.tab!)));
+  // Drop the class once done so the card hover lift works again.
+  root.addEventListener('animationend', (e) => (e.target as HTMLElement).classList.remove('n-enter'));
   pills.forEach((p) =>
     p.addEventListener('click', () => {
       cat = p.dataset.cat!;
@@ -213,10 +259,24 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
   );
   search.addEventListener('input', () => { shown = pageSize; render(); });
   sort.addEventListener('change', render);
-  more.addEventListener('click', () => { shown += pageSize; render(); });
+  more.addEventListener('click', () => {
+    const before = new Set(cards.filter((c) => !c.hidden));
+    shown += pageSize;
+    render();
+    if (reduceMotion) return;
+    cards.filter((c) => !c.hidden && !before.has(c)).forEach((el, i) => {
+      el.style.setProperty('--d', `${i * 60}ms`);
+      el.classList.add('n-enter');
+    });
+  });
 
   tabs.forEach((x) => x.setAttribute('aria-selected', String(x.dataset.tab === tab)));
   render();
+  moveIndicator();
+  // Turn on the sliding pill only after it is in place, so it doesn't slide on load.
+  requestAnimationFrame(() => tabBar.classList.add('is-ready'));
+  addEventListener('resize', moveIndicator);
+  document.fonts?.ready.then(moveIndicator);
 </script>
 
 <style>
@@ -248,6 +308,7 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
     line-height: 1.65;
   }
   .n-tabs {
+    position: relative;
     display: inline-flex;
     gap: 4px;
     margin-top: 26px;
@@ -264,9 +325,40 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
     color: var(--navy);
     font: 600 var(--fs-small) var(--font);
     cursor: pointer;
-    transition: background 0.2s, color 0.2s;
+    transition: background 0.2s, color 0.3s;
   }
   .n-tab[aria-selected='true'] { background: var(--g-blue); color: #fff; }
+  /* With JS the blue background is a separate pill that slides between the tabs. */
+  .n-tab { position: relative; z-index: 1; }
+  .n-tab-ind {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: 0;
+    border-radius: 999px;
+    background: var(--g-blue);
+    box-shadow: 0 4px 12px rgba(6, 97, 169, 0.25);
+    opacity: 0;
+  }
+  .n-tabs.is-ready .n-tab[aria-selected='true'] { background: transparent; }
+  .n-tabs.is-ready .n-tab-ind {
+    opacity: 1;
+    transition: transform 0.4s cubic-bezier(0.65, 0, 0.35, 1), width 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  /* Tab switch: list fades out, then items fade up in turn (see switchTab). */
+  .n-content, .n-pills { transition: opacity 0.2s ease, transform 0.2s ease; }
+  .is-leaving .n-content, .is-leaving .n-pills { opacity: 0; transform: translateY(8px); }
+  .n-enter { animation: n-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both; }
+  @keyframes n-in {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .n-tabs.is-ready .n-tab-ind, .n-content, .n-pills { transition: none; }
+    .n-enter { animation: none; }
+  }
   .n-tab:not([aria-selected='true']):hover { color: var(--g-blue); }
 
   .n-body { padding: clamp(24px, 3vw, 36px) 0 var(--section-y); }

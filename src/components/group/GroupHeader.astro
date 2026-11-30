@@ -28,7 +28,7 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
                 {item.label}
                 <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
               </button>
-              <ul class="g-sub" id={`group-sub-${i}`}>
+              <ul class:list={['g-sub', { 'g-sub--cols': item.children.some((c) => c.items) }]} id={`group-sub-${i}`}>
                 {item.children.map((c) => (
                   <li>
                     <a href={c.href} class={c.items ? 'g-sub-head' : undefined} aria-current={isCurrent(c.href) && !c.items ? 'page' : undefined}>{c.label}</a>
@@ -268,6 +268,27 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
       visibility: visible;
       transition: opacity 0.4s ease, visibility 0s;
     }
+  }
+  /* Business: columns side by side (Technology | IT Services | Rural Marketing + Media) */
+  @media (min-width: 901px) {
+    .g-nav .g-sub--cols {
+      display: grid;
+      grid-auto-flow: column;
+      grid-template-rows: auto 1fr;
+      grid-auto-columns: max-content;
+      align-items: stretch; /* columns run full height so the dividers line up */
+    }
+    .g-nav .g-sub--cols > li { padding: 0 44px 0 0; }
+    .g-nav .g-sub--cols > li:has(> .g-sub-items) { grid-row: span 2; }
+    /* a soft divider before each new column */
+    .g-nav .g-sub--cols > li + li:has(> .g-sub-items),
+    .g-nav .g-sub--cols > li:not(:has(> .g-sub-items)):nth-child(3) { border-left: 1px solid #eef0f2; padding-left: 24px; }
+    .g-nav .g-sub--cols > li:not(:has(> .g-sub-items)):nth-child(n + 4) { padding-left: 24px; border-left: 1px solid #eef0f2; }
+    .g-nav .g-sub--cols a.g-sub-head { padding-bottom: 12px; letter-spacing: 0.06em; }
+    .g-nav .g-sub--cols .g-sub-items { margin: 0; }
+    .g-nav .g-sub--cols .g-sub-items a { padding: 7px 20px; font-size: 14px; color: #6f7680; }
+    .g-nav .g-sub--cols .g-sub-items a[aria-current='page']:not(:hover):not(:focus-visible) { color: #6f7680; }
+    .g-nav .g-sub--cols > li:not(:has(> .g-sub-items)) > a { padding-bottom: 12px; letter-spacing: 0.06em; }
   }
   .g-sub a {
     display: block;

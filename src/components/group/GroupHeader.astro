@@ -288,6 +288,9 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
     .g-nav .g-sub--cols .g-sub-items { margin: 0; }
     .g-nav .g-sub--cols .g-sub-items a { padding: 7px 20px; font-size: 14px; color: #6f7680; }
     .g-nav .g-sub--cols .g-sub-items a[aria-current='page']:not(:hover):not(:focus-visible) { color: #6f7680; }
+    /* hover: Ekatm brand orange (the grey above would otherwise win) */
+    .g-nav .g-sub--cols .g-sub-items a:hover,
+    .g-nav .g-sub--cols .g-sub-items a:focus-visible { color: #f39a2b; }
     .g-nav .g-sub--cols > li:not(:has(> .g-sub-items)) > a { padding-bottom: 12px; letter-spacing: 0.06em; }
   }
   .g-sub a {

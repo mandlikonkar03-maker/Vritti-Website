@@ -1,12 +1,11 @@
 // News & PR page (/news). Two tabs:
 //  - "News & PR": Vritti's own announcements (newsItems below).
-//  - "Media Coverage": articles about Vritti in other publications (ceoHeadlines in press.ts).
+//  - "Media Coverage": articles about Vritti in other publications (src/data/media-coverage.ts).
 // The newest news item is shown as the large "Latest news" card; the rest fill the grid,
 // 6 at a time with a "Load more news" button.
 //
 // Photos in public/images/news/ were cropped from OM's design (low-res placeholders until
 // the originals arrive). Article links are '#' until the full articles exist.
-import { ceoHeadlines } from './press';
 
 export const newsHero = {
   eyebrow: 'Newsroom',
@@ -102,8 +101,5 @@ export const newsItems: NewsItem[] = [
     href: '#',
   },
 ];
-
-/** "Media Coverage" tab: press articles, newest first (same order as the CEO profile). */
-export const mediaCoverage = ceoHeadlines;
 
 export const newsPageSize = 6;

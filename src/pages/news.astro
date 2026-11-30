@@ -1,6 +1,7 @@
 ---
 import GroupLayout from '../layouts/GroupLayout.astro';
-import { newsHero, newsCategories, newsItems, mediaCoverage, newsPageSize } from '../data/news';
+import { newsHero, newsCategories, newsItems, newsPageSize } from '../data/news';
+import { coverage, coverageYears } from '../data/media-coverage';
 
 const fmtDate = (iso: string) =>
   new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
@@ -39,21 +40,14 @@ const entries: Entry[] = [
     href: n.href,
     rank: Date.parse(n.date),
   })),
-  ...mediaCoverage.map((a, i) => ({
-    key: `m${i}`,
-    tab: 'media' as const,
-    tag: a.source,
-    cat: 'media',
-    title: a.title,
-    image: a.image,
-    alt: a.alt,
-    href: a.href,
-    external: true,
-    rank: mediaCoverage.length - i,
-  })),
 ].sort((a, b) => b.rank - a.rank);
 
 const searchText = (e: Entry) => `${e.title} ${e.excerpt ?? ''} ${e.tag}`.toLowerCase();
+const monthName = (m: number) =>
+  new Date(Date.UTC(2000, m - 1, 1)).toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' });
+const yearStories = (y: number) =>
+  coverage.filter((m) => m.year === y).reduce((n, m) => n + m.items.length, 0);
+const ext = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
 const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 ---
 <GroupLayout title="News & PR – Vritti Group" description={newsHero.text}>
@@ -64,13 +58,13 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
       <p class="n-lead">{newsHero.text}</p>
       <div class="n-tabs" role="tablist" aria-label="Newsroom sections">
         <button type="button" role="tab" class="n-tab" data-tab="news" aria-selected="true" aria-controls="news-list">News &amp; PR</button>
-        <button type="button" role="tab" class="n-tab" data-tab="media" aria-selected="false" aria-controls="news-list">Media Coverage</button>
+        <button type="button" role="tab" class="n-tab" data-tab="media" aria-selected="false" aria-controls="media-coverage-list">Media Coverage</button>
         <span class="n-tab-ind" aria-hidden="true"></span>
       </div>
     </div>
   </section>
 
-  <section class="n-body" id="news-list" data-page-size={newsPageSize}>
+  <section class="n-body n-panel" id="news-list" data-page-size={newsPageSize}>
     <div class="g-container">
       <div class="n-toolbar">
         <div class="n-pills" role="group" aria-label="Filter by category">
@@ -140,6 +134,61 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
       </div>
     </div>
   </section>
+
+  <section class="m-body n-panel" id="media-coverage-list" aria-label="Media coverage" hidden>
+    <div class="m-band">
+      <div class="g-container">
+        <div class="m-years" role="group" aria-label="Year">
+          {coverageYears.map((y, i) => <button type="button" class="m-year-btn" data-year={y} aria-pressed={i === 0 ? 'true' : 'false'}>{y}</button>)}
+        </div>
+      </div>
+    </div>
+    <div class="g-container">
+      {coverageYears.map((y, i) => {
+        const months = coverage.filter((m) => m.year === y);
+        const total = yearStories(y);
+        return (
+          <div class="m-year" data-year={y} hidden={i !== 0}>
+            <div class="m-monthbar">
+              <nav class="m-months" aria-label={`Months in ${y}`}>
+                {months.map((m) => <a class="m-month-link" href={`#coverage-${y}-${m.month}`}>{monthName(m.month)}</a>)}
+              </nav>
+              <p class="m-count">{total} {total === 1 ? 'story' : 'stories'} in {y}</p>
+            </div>
+            {months.length === 0 && <p class="m-empty">Coverage from {y} is coming soon.</p>}
+            {months.map((m) => (
+              <section class="m-month" id={`coverage-${y}-${m.month}`}>
+                <h2>{monthName(m.month)} {y}</h2>
+                <ul class="m-list">
+                  {m.items.map((it) => (
+                    'links' in it ? (
+                      <li class="m-item m-item--multi">
+                        <div class="m-text">
+                          <p class="m-source">{it.links.length} publication links</p>
+                          <h3>{it.title}</h3>
+                          <ul class="m-chips">
+                            {it.links.map((l) => <li><a class="m-chip" href={l.href} target="_blank" rel="noopener">{l.source} <Fragment set:html={ext} /></a></li>)}
+                          </ul>
+                        </div>
+                      </li>
+                    ) : (
+                      <li class="m-item">
+                        <div class="m-text">
+                          <p class="m-source">{it.source}</p>
+                          <h3>{it.title}</h3>
+                        </div>
+                        <a class="m-read" href={it.href} target="_blank" rel="noopener" aria-label={`Read coverage: ${it.title} (${it.source})`}>Read Coverage <Fragment set:html={ext} /></a>
+                      </li>
+                    )
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        );
+      })}
+    </div>
+  </section>
 </GroupLayout>
 
 <script>
@@ -147,16 +196,13 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
   const pageSize = Number(root.dataset.pageSize) || 6;
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('.n-tab')];
   const pills = [...root.querySelectorAll<HTMLButtonElement>('.n-pill')];
-  const pillBar = root.querySelector<HTMLElement>('.n-pills')!;
   const search = root.querySelector<HTMLInputElement>('[data-search]')!;
   const sort = root.querySelector<HTMLSelectElement>('[data-sort]')!;
   const grid = root.querySelector<HTMLElement>('[data-grid]')!;
   const cards = [...grid.querySelectorAll<HTMLElement>('.n-card')];
   const features = [...root.querySelectorAll<HTMLElement>('.n-feature')];
   const latestWrap = root.querySelector<HTMLElement>('[data-latest-wrap]')!;
-  const latestTitle = root.querySelector<HTMLElement>('[data-latest-title]')!;
   const olderWrap = root.querySelector<HTMLElement>('[data-older-wrap]')!;
-  const olderTitle = root.querySelector<HTMLElement>('[data-older-title]')!;
   const count = root.querySelector<HTMLElement>('[data-count]')!;
   const empty = root.querySelector<HTMLElement>('[data-empty]')!;
   const more = root.querySelector<HTMLButtonElement>('[data-more]')!;
@@ -168,8 +214,7 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
   function render() {
     const q = search.value.trim().toLowerCase();
     const matches = cards
-      .filter((c) => c.dataset.tab === tab)
-      .filter((c) => tab !== 'news' || cat === 'all' || c.dataset.cat === cat)
+      .filter((c) => cat === 'all' || c.dataset.cat === cat)
       .filter((c) => !q || (c.dataset.text ?? '').includes(q))
       .sort((a, b) => Number(b.dataset.rank) - Number(a.dataset.rank));
 
@@ -186,11 +231,6 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
       c.hidden = i >= shown;
     });
 
-    const isNews = tab === 'news';
-    latestTitle.textContent = isNews ? 'Latest news' : 'Latest coverage';
-    olderTitle.textContent = isNews ? 'Older news' : 'More coverage';
-    more.textContent = isNews ? 'Load more news' : 'Load more articles';
-    pillBar.hidden = !isNews;
     olderWrap.hidden = rest.length === 0;
     count.textContent = `Showing ${Math.min(shown, rest.length)} of ${rest.length} articles`;
     empty.hidden = matches.length > 0;
@@ -201,7 +241,6 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
   // swaps, then the cards fade up one after another.
   const tabBar = document.querySelector<HTMLElement>('.n-tabs')!;
   const indicator = tabBar.querySelector<HTMLElement>('.n-tab-ind')!;
-  const content = root.querySelector<HTMLElement>('[data-content]')!;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const OUT_MS = 200;
   let switching = 0;
@@ -212,10 +251,11 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
     indicator.style.transform = `translateX(${active.offsetLeft - 4}px)`;
   }
 
-  function animateIn() {
-    const items = [
-      ...root.querySelectorAll<HTMLElement>('.n-feature:not([hidden]), .n-card:not([hidden])'),
-    ];
+  const media = document.querySelector<HTMLElement>('#media-coverage-list')!;
+  const panels: Record<string, HTMLElement> = { news: root, media };
+
+  function animateIn(scope: HTMLElement, selector: string) {
+    const items = [...scope.querySelectorAll<HTMLElement>(selector)].filter((el) => !el.closest('[hidden]'));
     items.forEach((el, i) => {
       el.classList.remove('n-enter');
       el.style.setProperty('--d', `${Math.min(i, 8) * 60}ms`);
@@ -224,31 +264,70 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
     });
   }
 
+  const ITEMS = '.n-feature:not([hidden]), .n-card:not([hidden]), .m-band, .m-monthbar, .m-month, .m-empty';
+
+  function showPanel() {
+    Object.entries(panels).forEach(([k, el]) => (el.hidden = k !== tab));
+  }
+
   function switchTab(next: string) {
     if (next === tab) return;
+    const from = panels[tab];
     tab = next;
     tabs.forEach((x) => x.setAttribute('aria-selected', String(x.dataset.tab === tab)));
     history.replaceState(null, '', tab === 'media' ? '#media-coverage' : location.pathname);
     shown = pageSize;
     moveIndicator();
-    if (reduceMotion) { render(); return; }
+    if (reduceMotion) { render(); showPanel(); return; }
 
     const run = ++switching;
-    // Keep the page height while the list is swapped, so the page doesn't jump.
-    content.style.minHeight = `${content.offsetHeight}px`;
-    root.classList.add('is-leaving');
+    // Keep the page height while the panels swap, so the footer doesn't jump up.
+    const keep = from.offsetHeight;
+    from.classList.add('is-out');
     setTimeout(() => {
       if (run !== switching) return;
+      from.classList.remove('is-out');
       render();
-      root.classList.remove('is-leaving');
-      animateIn();
-      setTimeout(() => { if (run === switching) content.style.minHeight = ''; }, 500);
+      showPanel();
+      const to = panels[tab];
+      to.style.minHeight = `${keep}px`;
+      animateIn(to, ITEMS);
+      setTimeout(() => { if (run === switching) to.style.minHeight = ''; }, 700);
     }, OUT_MS);
   }
 
+  // Year tabs on Media Coverage: fade the list out, swap the year, fade the months in.
+  const yearBtns = [...media.querySelectorAll<HTMLButtonElement>('.m-year-btn')];
+  const years = [...media.querySelectorAll<HTMLElement>('.m-year')];
+  yearBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      yearBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const current = years.find((y) => !y.hidden)!;
+      const swap = () => {
+        current.classList.remove('is-out');
+        years.forEach((y) => (y.hidden = y.dataset.year !== b.dataset.year));
+        if (!reduceMotion) animateIn(media, '.m-monthbar, .m-month, .m-empty');
+      };
+      if (reduceMotion) return swap();
+      current.classList.add('is-out');
+      setTimeout(swap, OUT_MS);
+    }),
+  );
+
+  // Month links scroll smoothly to that month and mark it as current.
+  media.querySelectorAll<HTMLAnchorElement>('.m-month-link').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      a.closest('.m-months')!.querySelectorAll('.m-month-link').forEach((x) => x.removeAttribute('aria-current'));
+      a.setAttribute('aria-current', 'true');
+      document.querySelector(a.getAttribute('href')!)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    }),
+  );
+
   tabs.forEach((t) => t.addEventListener('click', () => switchTab(t.dataset.tab!)));
   // Drop the class once done so the card hover lift works again.
-  root.addEventListener('animationend', (e) => (e.target as HTMLElement).classList.remove('n-enter'));
+  [root, media].forEach((p) => p.addEventListener('animationend', (e) => (e.target as HTMLElement).classList.remove('n-enter')));
   pills.forEach((p) =>
     p.addEventListener('click', () => {
       cat = p.dataset.cat!;
@@ -272,6 +351,7 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 
   tabs.forEach((x) => x.setAttribute('aria-selected', String(x.dataset.tab === tab)));
   render();
+  showPanel();
   moveIndicator();
   // Turn on the sliding pill only after it is in place, so it doesn't slide on load.
   requestAnimationFrame(() => tabBar.classList.add('is-ready'));
@@ -348,15 +428,16 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
   }
 
   /* Tab switch: list fades out, then items fade up in turn (see switchTab). */
-  .n-content, .n-pills { transition: opacity 0.2s ease, transform 0.2s ease; }
-  .is-leaving .n-content, .is-leaving .n-pills { opacity: 0; transform: translateY(8px); }
+  .n-panel, .m-year { transition: opacity 0.2s ease, transform 0.2s ease; }
+  .n-panel.is-out, .m-year.is-out { opacity: 0; transform: translateY(8px); }
+  .n-panel[hidden], .m-year[hidden] { display: none; }
   .n-enter { animation: n-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both; }
   @keyframes n-in {
     from { opacity: 0; transform: translateY(16px); }
     to { opacity: 1; transform: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .n-tabs.is-ready .n-tab-ind, .n-content, .n-pills { transition: none; }
+    .n-tabs.is-ready .n-tab-ind, .n-panel, .m-year { transition: none; }
     .n-enter { animation: none; }
   }
   .n-tab:not([aria-selected='true']):hover { color: var(--g-blue); }
@@ -601,5 +682,111 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
   @media (max-width: 560px) {
     .n-grid { grid-template-columns: 1fr; }
     .n-tab { padding: 10px 16px; }
+  }
+  /* ---- Media Coverage tab ---- */
+  .m-band { background: var(--bg-soft); padding: 18px 0; border-top: 1px solid #fff; }
+  .m-years { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .m-year-btn {
+    min-width: 84px;
+    padding: 10px 22px;
+    border: 0;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--navy);
+    font: 600 var(--fs-small) var(--font);
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15, 42, 61, 0.05);
+    transition: background 0.25s, color 0.25s, transform 0.2s;
+  }
+  .m-year-btn:hover { color: var(--g-blue); transform: translateY(-1px); }
+  .m-year-btn[aria-pressed='true'] { background: var(--g-blue); color: #fff; }
+
+  .m-monthbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .m-months { display: flex; gap: 6px 22px; flex-wrap: wrap; }
+  .m-month-link {
+    color: var(--g-blue);
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    padding: 4px 0;
+    border-bottom: 2px solid transparent;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .m-month-link:hover, .m-month-link[aria-current] { border-color: var(--orange); }
+  .m-count { margin: 0; color: var(--muted); font-size: 11px; white-space: nowrap; }
+
+  .m-month {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 24px;
+    padding: clamp(24px, 3vw, 36px) 0;
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: 90px;
+  }
+  .m-month h2 {
+    margin: 0;
+    color: var(--navy);
+    font-size: clamp(15px, 1.2vw, 17px);
+    font-weight: var(--fw-heading);
+  }
+  .m-list, .m-chips { list-style: none; margin: 0; padding: 0; }
+  .m-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f3f6;
+  }
+  .m-item:first-child { padding-top: 0; }
+  .m-item:last-child { border-bottom: 0; padding-bottom: 0; }
+  .m-text { min-width: 0; max-width: 680px; }
+  .m-source { margin: 0 0 4px; color: var(--muted); font-size: 11px; }
+  .m-item h3 {
+    margin: 0;
+    color: var(--g-ink);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .m-read, .m-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid #dbe7f2;
+    border-radius: 999px;
+    background: #f6fafd;
+    color: var(--g-blue);
+    font-size: 11.5px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .m-read { flex: none; padding: 8px 16px; }
+  .m-chip { padding: 6px 12px; }
+  .m-read :global(svg), .m-chip :global(svg) { width: 12px; height: 12px; transition: transform 0.2s; }
+  .m-read:hover, .m-chip:hover { background: var(--g-blue); border-color: var(--g-blue); color: #fff; }
+  .m-read:hover :global(svg), .m-chip:hover :global(svg) { transform: translate(2px, -2px); }
+  .m-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .m-empty { margin: 48px 0; text-align: center; color: var(--muted); font-size: var(--fs-body); }
+
+  @media (max-width: 900px) {
+    .m-month { grid-template-columns: 1fr; gap: 14px; }
+  }
+  @media (max-width: 700px) {
+    .m-monthbar { flex-direction: column; align-items: flex-start; }
+    .m-months { flex-wrap: nowrap; overflow-x: auto; width: calc(100% + 32px); margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
+    .m-months::-webkit-scrollbar { display: none; }
+    .m-month-link { flex: none; }
+    .m-item { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .m-year-btn { min-width: 0; padding: 9px 18px; }
   }
 </style>

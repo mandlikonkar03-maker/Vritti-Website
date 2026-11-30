@@ -1,0 +1,513 @@
+---
+import GroupLayout from '../layouts/GroupLayout.astro';
+import { newsHero, newsCategories, newsItems, mediaCoverage, newsPageSize } from '../data/news';
+
+const fmtDate = (iso: string) =>
+  new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const fmtMonth = (iso: string) =>
+  new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+// One list for both tabs. `rank` sorts newest first (higher = newer).
+type Entry = {
+  key: string;
+  tab: 'news' | 'media';
+  tag: string;
+  cat: string;
+  title: string;
+  excerpt?: string;
+  meta?: string;
+  featuredMeta?: string;
+  image: string;
+  alt: string;
+  href?: string;
+  external?: boolean;
+  rank: number;
+};
+
+const entries: Entry[] = [
+  ...newsItems.map((n, i) => ({
+    key: `n${i}`,
+    tab: 'news' as const,
+    tag: n.category,
+    cat: n.category,
+    title: n.title,
+    excerpt: n.excerpt,
+    meta: fmtDate(n.date),
+    featuredMeta: [n.kind, fmtMonth(n.date)].filter(Boolean).join(' · '),
+    image: n.image,
+    alt: n.alt,
+    href: n.href,
+    rank: Date.parse(n.date),
+  })),
+  ...mediaCoverage.map((a, i) => ({
+    key: `m${i}`,
+    tab: 'media' as const,
+    tag: a.source,
+    cat: 'media',
+    title: a.title,
+    image: a.image,
+    alt: a.alt,
+    href: a.href,
+    external: true,
+    rank: mediaCoverage.length - i,
+  })),
+].sort((a, b) => b.rank - a.rank);
+
+const searchText = (e: Entry) => `${e.title} ${e.excerpt ?? ''} ${e.tag}`.toLowerCase();
+const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+---
+<GroupLayout title="News & PR – Vritti Group" description={newsHero.text}>
+  <section class="n-hero">
+    <div class="g-container">
+      <p class="n-eyebrow">{newsHero.eyebrow}</p>
+      <h1>{newsHero.title}</h1>
+      <p class="n-lead">{newsHero.text}</p>
+      <div class="n-tabs" role="tablist" aria-label="Newsroom sections">
+        <button type="button" role="tab" class="n-tab" data-tab="news" aria-selected="true" aria-controls="news-list">News &amp; PR</button>
+        <button type="button" role="tab" class="n-tab" data-tab="media" aria-selected="false" aria-controls="news-list">Media Coverage</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="n-body" id="news-list" data-page-size={newsPageSize}>
+    <div class="g-container">
+      <div class="n-toolbar">
+        <div class="n-pills" role="group" aria-label="Filter by category">
+          <button type="button" class="n-pill" data-cat="all" aria-pressed="true">All</button>
+          {newsCategories.map((c) => <button type="button" class="n-pill" data-cat={c} aria-pressed="false">{c}</button>)}
+        </div>
+        <div class="n-tools">
+          <label class="n-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <span class="visually-hidden">Search news</span>
+            <input type="search" placeholder="Search news" data-search autocomplete="off" />
+          </label>
+          <label class="n-sort">
+            <span class="visually-hidden">Sort</span>
+            <select data-sort>
+              <option value="new">Latest first</option>
+              <option value="old">Oldest first</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="n-latest" data-latest-wrap>
+        <h2 class="n-h2" data-latest-title>Latest news</h2>
+        {entries.map((e) => (
+          <article class="n-feature" data-key={e.key} hidden>
+            <div class="n-feature-img"><img src={e.image} alt={e.alt} loading="lazy" /></div>
+            <div class="n-feature-body">
+              <p class="n-meta"><span class="n-tag">{e.tag}</span>{e.featuredMeta && <span>{e.featuredMeta}</span>}</p>
+              <h3>{e.title}</h3>
+              {e.excerpt && <p class="n-excerpt">{e.excerpt}</p>}
+              {e.href
+                ? <a class="n-btn" href={e.href} target={e.external ? '_blank' : undefined} rel={e.external ? 'noopener' : undefined}>Read Article <Fragment set:html={arrow} /></a>
+                : <span class="n-btn n-btn--soon">Full article coming soon</span>}
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div class="n-older" data-older-wrap>
+        <div class="n-older-head">
+          <h2 class="n-h2" data-older-title>Older news</h2>
+          <p class="n-count" data-count aria-live="polite"></p>
+        </div>
+        <div class="n-grid" data-grid>
+          {entries.map((e) => (
+            <article class="n-card" data-key={e.key} data-tab={e.tab} data-cat={e.cat} data-rank={e.rank} data-text={searchText(e)}>
+              <div class="n-card-img"><img src={e.image} alt={e.alt} loading="lazy" /></div>
+              <div class="n-card-body">
+                <p class="n-meta"><span class="n-tag">{e.tag}</span>{e.meta && <span>{e.meta}</span>}</p>
+                <h3>{e.href ? <a href={e.href} target={e.external ? '_blank' : undefined} rel={e.external ? 'noopener' : undefined}>{e.title}</a> : e.title}</h3>
+                {e.excerpt && <p class="n-excerpt">{e.excerpt}</p>}
+                <p class="n-card-foot">
+                  {e.href
+                    ? <span class="n-link" aria-hidden="true">Read Article <Fragment set:html={arrow} /></span>
+                    : <span class="n-link n-link--soon">Full article coming soon <Fragment set:html={arrow} /></span>}
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <p class="n-empty" data-empty hidden>No articles match your search. Try another word or category.</p>
+      <div class="n-more-wrap"><button type="button" class="n-more" data-more hidden>Load more news</button></div>
+    </div>
+  </section>
+</GroupLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('#news-list')!;
+  const pageSize = Number(root.dataset.pageSize) || 6;
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.n-tab')];
+  const pills = [...root.querySelectorAll<HTMLButtonElement>('.n-pill')];
+  const pillBar = root.querySelector<HTMLElement>('.n-pills')!;
+  const search = root.querySelector<HTMLInputElement>('[data-search]')!;
+  const sort = root.querySelector<HTMLSelectElement>('[data-sort]')!;
+  const grid = root.querySelector<HTMLElement>('[data-grid]')!;
+  const cards = [...grid.querySelectorAll<HTMLElement>('.n-card')];
+  const features = [...root.querySelectorAll<HTMLElement>('.n-feature')];
+  const latestWrap = root.querySelector<HTMLElement>('[data-latest-wrap]')!;
+  const latestTitle = root.querySelector<HTMLElement>('[data-latest-title]')!;
+  const olderWrap = root.querySelector<HTMLElement>('[data-older-wrap]')!;
+  const olderTitle = root.querySelector<HTMLElement>('[data-older-title]')!;
+  const count = root.querySelector<HTMLElement>('[data-count]')!;
+  const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+  const more = root.querySelector<HTMLButtonElement>('[data-more]')!;
+
+  let tab = location.hash === '#media-coverage' ? 'media' : 'news';
+  let cat = 'all';
+  let shown = pageSize;
+
+  function render() {
+    const q = search.value.trim().toLowerCase();
+    const matches = cards
+      .filter((c) => c.dataset.tab === tab)
+      .filter((c) => tab !== 'news' || cat === 'all' || c.dataset.cat === cat)
+      .filter((c) => !q || (c.dataset.text ?? '').includes(q))
+      .sort((a, b) => Number(b.dataset.rank) - Number(a.dataset.rank));
+
+    // The newest match is the big "Latest" card; the rest go in the grid in the chosen order.
+    const latest = matches[0];
+    const rest = matches.slice(1);
+    if (sort.value === 'old') rest.reverse();
+
+    features.forEach((f) => (f.hidden = f.dataset.key !== latest?.dataset.key));
+    latestWrap.hidden = !latest;
+    cards.forEach((c) => (c.hidden = true));
+    rest.forEach((c, i) => {
+      grid.appendChild(c);
+      c.hidden = i >= shown;
+    });
+
+    const isNews = tab === 'news';
+    latestTitle.textContent = isNews ? 'Latest news' : 'Latest coverage';
+    olderTitle.textContent = isNews ? 'Older news' : 'More coverage';
+    more.textContent = isNews ? 'Load more news' : 'Load more articles';
+    pillBar.hidden = !isNews;
+    olderWrap.hidden = rest.length === 0;
+    count.textContent = `Showing ${Math.min(shown, rest.length)} of ${rest.length} articles`;
+    empty.hidden = matches.length > 0;
+    more.hidden = shown >= rest.length;
+  }
+
+  tabs.forEach((t) =>
+    t.addEventListener('click', () => {
+      tab = t.dataset.tab!;
+      tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+      history.replaceState(null, '', tab === 'media' ? '#media-coverage' : location.pathname);
+      shown = pageSize;
+      render();
+    }),
+  );
+  pills.forEach((p) =>
+    p.addEventListener('click', () => {
+      cat = p.dataset.cat!;
+      pills.forEach((x) => x.setAttribute('aria-pressed', String(x === p)));
+      shown = pageSize;
+      render();
+    }),
+  );
+  search.addEventListener('input', () => { shown = pageSize; render(); });
+  sort.addEventListener('change', render);
+  more.addEventListener('click', () => { shown += pageSize; render(); });
+
+  tabs.forEach((x) => x.setAttribute('aria-selected', String(x.dataset.tab === tab)));
+  render();
+</script>
+
+<style>
+  .n-hero {
+    background: var(--bg-soft);
+    text-align: center;
+    padding: clamp(40px, 5vw, 72px) 0 clamp(40px, 5vw, 64px);
+  }
+  .n-eyebrow {
+    margin: 0 0 12px;
+    color: var(--g-blue);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  .n-hero h1 {
+    margin: 0;
+    color: var(--navy);
+    font-size: var(--fs-page-title);
+    font-weight: var(--fw-heading);
+    line-height: 1.15;
+  }
+  .n-lead {
+    max-width: 520px;
+    margin: 14px auto 0;
+    color: var(--muted);
+    font-size: var(--fs-lead);
+    line-height: 1.65;
+  }
+  .n-tabs {
+    display: inline-flex;
+    gap: 4px;
+    margin-top: 26px;
+    padding: 4px;
+    background: #fff;
+    border-radius: 999px;
+    box-shadow: 0 6px 18px rgba(15, 42, 61, 0.06);
+  }
+  .n-tab {
+    border: 0;
+    background: none;
+    padding: 10px 20px;
+    border-radius: 999px;
+    color: var(--navy);
+    font: 600 var(--fs-small) var(--font);
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .n-tab[aria-selected='true'] { background: var(--g-blue); color: #fff; }
+  .n-tab:not([aria-selected='true']):hover { color: var(--g-blue); }
+
+  .n-body { padding: clamp(24px, 3vw, 36px) 0 var(--section-y); }
+  .n-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 24px;
+    padding-bottom: clamp(20px, 2.5vw, 28px);
+    border-bottom: 1px solid var(--line);
+  }
+  .n-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .n-pills[hidden] { display: none; }
+  .n-pill {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--navy);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font: 500 var(--fs-small) var(--font);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+  }
+  .n-pill:hover { border-color: var(--g-blue); color: var(--g-blue); }
+  .n-pill[aria-pressed='true'] { background: var(--g-blue); border-color: var(--g-blue); color: #fff; }
+  .n-tools { display: flex; gap: 10px; margin-left: auto; }
+  .n-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .n-search svg {
+    position: absolute;
+    left: 14px;
+    width: 15px;
+    height: 15px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .n-search input,
+  .n-sort select {
+    height: 40px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--navy);
+    font: 400 var(--fs-small) var(--font);
+  }
+  .n-search input { width: 240px; padding: 0 16px 0 38px; }
+  .n-sort select {
+    padding: 0 36px 0 16px;
+    appearance: none;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f2a3d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 14px center / 12px no-repeat;
+    cursor: pointer;
+  }
+  .n-search input:focus, .n-sort select:focus { outline: 2px solid rgba(6, 97, 169, 0.25); border-color: var(--g-blue); }
+
+  .n-h2 {
+    margin: 0;
+    color: var(--navy);
+    font-size: clamp(17px, 1.4vw, 20px);
+    font-weight: var(--fw-heading);
+  }
+  .n-latest { margin-top: clamp(28px, 3.5vw, 40px); }
+  .n-latest[hidden], .n-older[hidden] { display: none; }
+  .n-latest .n-h2 { margin-bottom: 18px; }
+
+  .n-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin: 0 0 10px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .n-tag {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #e6f0f9;
+    color: var(--g-blue);
+    font-weight: 600;
+  }
+  .n-excerpt {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--fs-small);
+    line-height: 1.6;
+  }
+
+  .n-feature {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+  }
+  .n-feature[hidden] { display: none; }
+  .n-feature-img { min-height: 240px; background: var(--bg-soft); }
+  .n-feature-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .n-feature-body {
+    padding: clamp(22px, 3vw, 40px) clamp(20px, 3vw, 44px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .n-feature h3 {
+    margin: 0 0 14px;
+    color: var(--navy);
+    font-size: clamp(19px, 1.8vw, 26px);
+    font-weight: var(--fw-heading);
+    line-height: 1.3;
+  }
+  .n-feature .n-excerpt {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .n-btn {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 22px;
+    padding: 11px 20px;
+    border-radius: 999px;
+    background: var(--g-blue);
+    color: #fff;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .n-btn :global(svg), .n-link :global(svg) { width: 14px; height: 14px; flex: none; }
+  .n-btn, .n-link { white-space: nowrap; }
+  a.n-btn:hover { background: var(--navy); transform: translateX(2px); }
+  .n-btn--soon { background: var(--bg-soft); color: var(--g-blue); }
+
+  .n-older { margin-top: clamp(32px, 4vw, 48px); }
+  .n-older-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .n-count { margin: 0; color: var(--muted); font-size: 11px; }
+  .n-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .n-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+  .n-card[hidden] { display: none; }
+  .n-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-card); }
+  .n-card-img { aspect-ratio: 16 / 8.6; background: var(--bg-soft); overflow: hidden; }
+  .n-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s; }
+  .n-card:hover .n-card-img img { transform: scale(1.04); }
+  .n-card-body { display: flex; flex-direction: column; flex: 1; padding: 16px 18px 18px; }
+  .n-card h3 {
+    margin: 0 0 10px;
+    color: var(--navy);
+    font-size: 15px;
+    font-weight: var(--fw-heading);
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .n-card h3 a { color: inherit; text-decoration: none; }
+  /* Whole card is clickable via the title link. */
+  .n-card h3 a::after { content: ''; position: absolute; inset: 0; }
+  .n-card h3 a:focus-visible { outline: none; }
+  .n-card:has(h3 a:focus-visible) { outline: 2px solid var(--g-blue); outline-offset: 2px; }
+  .n-card .n-excerpt {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .n-card-foot {
+    margin: auto 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    margin-top: 14px;
+  }
+  .n-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--g-blue);
+    font-size: var(--fs-small);
+    font-weight: 600;
+  }
+  .n-link :global(svg) { transition: transform 0.2s; }
+  .n-card:hover .n-link :global(svg) { transform: translateX(3px); }
+
+  .n-empty { margin: 40px 0 0; text-align: center; color: var(--muted); font-size: var(--fs-body); }
+  .n-more-wrap { display: flex; justify-content: center; margin-top: clamp(28px, 3vw, 40px); }
+  .n-more {
+    border: 0;
+    padding: 12px 26px;
+    border-radius: 999px;
+    background: var(--g-blue);
+    color: #fff;
+    font: 600 var(--fs-small) var(--font);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .n-more:hover { background: var(--navy); }
+  .n-more[hidden] { display: none; }
+
+  @media (max-width: 960px) {
+    .n-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .n-tools { margin-left: 0; width: 100%; }
+    .n-search { flex: 1; }
+    .n-search input { width: 100%; }
+  }
+  @media (max-width: 700px) {
+    .n-feature { grid-template-columns: 1fr; }
+    .n-feature-img { min-height: 0; aspect-ratio: 16 / 9; }
+    .n-pills { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
+    .n-pills::-webkit-scrollbar { display: none; }
+    .n-pill { flex: none; }
+  }
+  @media (max-width: 560px) {
+    .n-grid { grid-template-columns: 1fr; }
+    .n-tab { padding: 10px 16px; }
+  }
+</style>

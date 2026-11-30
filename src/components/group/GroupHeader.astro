@@ -56,6 +56,8 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
       </ul>
     </nav>
   </div>
+  <div class="g-flyout" aria-hidden="true"></div>
+  <div class="g-flyout-scrim" aria-hidden="true"></div>
 </header>
 
 <script>
@@ -69,31 +71,67 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
   toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
   nav?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
 
-  // "Vritti Group" dropdown: opens on hover/focus on desktop, and on click/tap everywhere.
+  // Dropdowns. Desktop (≥901px): Apple-style shared panel. Hovering a menu
+  // opens it; moving to another menu keeps the panel and swaps the content;
+  // leaving the header closes it. Click/tap toggles everywhere.
+  const header = document.querySelector<HTMLElement>('.g-header');
+  const flyout = header?.querySelector<HTMLElement>('.g-flyout');
   const subToggles = document.querySelectorAll<HTMLButtonElement>('.g-sub-toggle');
-  const closeSubs = (except?: HTMLButtonElement) =>
-    subToggles.forEach((b) => b !== except && b.setAttribute('aria-expanded', 'false'));
-  subToggles.forEach((btn) =>
+  const desktop = window.matchMedia('(min-width: 901px)');
+  const hoverDesktop = window.matchMedia('(hover: hover) and (min-width: 901px)');
+  const PAD_TOP = 22;
+  const PAD_BOTTOM = 30;
+  let closeTimer: number | undefined;
+
+  const show = (btn: HTMLButtonElement | null) => {
+    window.clearTimeout(closeTimer);
+    subToggles.forEach((b) => b !== btn && b.setAttribute('aria-expanded', 'false'));
+    if (!btn) {
+      header?.classList.remove('has-flyout');
+      if (flyout) flyout.style.height = '0px';
+      return;
+    }
+    btn.setAttribute('aria-expanded', 'true');
+    if (!desktop.matches || !header || !flyout) return;
+    const li = btn.closest<HTMLElement>('.g-has-sub');
+    const sub = btn.nextElementSibling as HTMLElement | null;
+    if (!li || !sub) return;
+    // Place the list just inside the panel, which starts at the header's bottom edge.
+    const offset = header.getBoundingClientRect().bottom - li.getBoundingClientRect().top;
+    sub.style.top = `${offset + PAD_TOP}px`;
+    flyout.style.height = `${sub.offsetHeight + PAD_TOP + PAD_BOTTOM}px`;
+    header.classList.add('has-flyout');
+  };
+  const closeAll = () => show(null);
+  const closeSoon = () => {
+    window.clearTimeout(closeTimer);
+    closeTimer = window.setTimeout(closeAll, 150);
+  };
+
+  subToggles.forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      closeSubs(btn);
-      btn.setAttribute('aria-expanded', String(btn.getAttribute('aria-expanded') !== 'true'));
-    })
+      // With a mouse the menu is already open from hovering, so a click keeps it open.
+      const isOpen = btn.getAttribute('aria-expanded') === 'true';
+      show(isOpen && !(hoverDesktop.matches && e.detail > 0) ? null : btn);
+    });
+    btn.closest('.g-has-sub')?.addEventListener('mouseenter', () => hoverDesktop.matches && show(btn));
+  });
+  // Pointing at a plain link (Careers, News, …) closes the panel, like apple.com.
+  document.querySelectorAll<HTMLElement>('.g-nav > ul > li:not(.g-has-sub)').forEach((li) =>
+    li.addEventListener('mouseenter', () => hoverDesktop.matches && closeSoon())
   );
-  document.addEventListener('click', () => closeSubs());
-  // On desktop, moving the pointer away also closes a menu that was opened by a
-  // click, so it always slides back up when the cursor leaves.
-  const hoverDesktop = window.matchMedia('(hover: hover) and (min-width: 901px)');
-  document.querySelectorAll<HTMLElement>('.g-has-sub').forEach((li) =>
-    li.addEventListener('mouseleave', () => {
-      if (!hoverDesktop.matches) return;
-      li.querySelector('.g-sub-toggle')?.setAttribute('aria-expanded', 'false');
-    })
-  );
+  header?.addEventListener('mouseenter', () => window.clearTimeout(closeTimer));
+  header?.addEventListener('mouseleave', () => hoverDesktop.matches && closeSoon());
+  document.addEventListener('click', closeAll);
+  header?.addEventListener('focusout', (e) => {
+    if (desktop.matches && !header.contains(e.relatedTarget as Node | null)) closeAll();
+  });
+  desktop.addEventListener('change', closeAll);
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     const open = document.querySelector<HTMLButtonElement>('.g-sub-toggle[aria-expanded="true"]');
-    closeSubs();
+    closeAll();
     open?.focus();
   });
 </script>
@@ -152,42 +190,87 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
     font-family: inherit;
     cursor: pointer;
   }
-  .g-sub-toggle svg { transition: transform 0.2s; }
+  .g-sub-toggle svg { transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
   .g-sub-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+
+  /* Desktop dropdowns, Apple-style: one shared white panel (.g-flyout) opens
+     under the whole header. Moving from one menu to another keeps the panel
+     open and only resizes it; the menu content inside softly cross-fades. */
+  .g-flyout,
+  .g-flyout-scrim { display: none; }
   .g-nav .g-sub {
     display: flex;
     position: absolute;
-    top: 100%;
+    top: 100%; /* set by the script so the list sits inside the panel */
     left: -20px;
+    z-index: 2;
     min-width: 260px;
     flex-direction: column;
     gap: 0;
-    padding: 10px 0;
-    margin-top: 14px;
-    background: #fff;
-    border-top: 3px solid var(--g-orange);
-    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.12);
-    /* Closed: the panel is rolled up into its top edge. Opening unrolls it
-       downwards (slide down); closing rolls it back up (slide up). */
+    padding: 0;
     visibility: hidden;
     opacity: 0;
     transform: translateY(-6px);
-    clip-path: inset(0 -40px 100% -40px);
     transition:
-      clip-path 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-      transform 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-      opacity 0.22s ease 0.08s,
-      visibility 0s linear 0.32s;
+      opacity 0.2s ease,
+      transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      visibility 0s linear 0.2s;
   }
-  /* invisible bridge so the menu stays open while the pointer moves down to it */
-  .g-nav .g-sub::before { content: ''; position: absolute; left: 0; right: 0; top: -17px; height: 17px; }
+  .g-nav .g-sub-toggle[aria-expanded='true'] + .g-sub {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.35s ease 0.1s,
+      transform 0.45s cubic-bezier(0.2, 0, 0, 1) 0.1s,
+      visibility 0s;
+  }
+  @media (min-width: 901px) {
+    .g-flyout {
+      display: block;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      height: 0;
+      background: #fff;
+      box-shadow: 0 18px 30px -18px rgba(0, 0, 0, 0.18);
+      border-top: 1px solid transparent;
+      transition:
+        height 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+        border-color 0.3s ease;
+    }
+    .g-header.has-flyout .g-flyout { border-top-color: #eef0f2; }
+    /* the page below softly blurs while a menu is open (like apple.com) */
+    .g-flyout-scrim {
+      display: block;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      height: 100vh;
+      z-index: -1;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+    }
+    .g-header.has-flyout .g-flyout-scrim {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.4s ease, visibility 0s;
+    }
+  }
   .g-sub a {
     display: block;
-    padding: 12px 20px;
+    padding: 10px 20px;
     font-size: 13.5px;
     white-space: nowrap;
   }
-  .g-sub a:hover, .g-sub a:focus-visible { background: #f2f7fc; }
+  .g-sub a:hover, .g-sub a:focus-visible { background: none; }
   /* A heading entry with sub-links (Technology) stays blue, even on hover. */
   .g-nav .g-sub a.g-sub-head,
   .g-nav .g-sub a.g-sub-head:hover,
@@ -210,33 +293,6 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
   .g-nav .g-sub-items a:focus-visible { color: #f39a2b; }
   /* Stay grey on their own page too (only hover/focus turns them blue). */
   .g-nav .g-sub-items a[aria-current='page']:not(:hover):not(:focus-visible) { color: #9a9a9a; }
-  .g-nav .g-sub-toggle[aria-expanded='true'] + .g-sub,
-  .g-nav .g-has-sub:has(:focus-visible) .g-sub {
-    visibility: visible;
-    opacity: 1;
-    transform: none;
-    /* negative insets leave room for the shadow and the hover bridge above */
-    clip-path: inset(-20px -40px -40px -40px);
-    transition:
-      clip-path 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-      transform 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-      opacity 0.18s ease,
-      visibility 0s;
-  }
-  @media (hover: hover) and (min-width: 901px) {
-    .g-nav .g-has-sub:hover .g-sub {
-      visibility: visible;
-      opacity: 1;
-      transform: none;
-      clip-path: inset(-20px -40px -40px -40px);
-      transition:
-        clip-path 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-        transform 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-        opacity 0.18s ease,
-        visibility 0s;
-    }
-    .g-has-sub:hover .g-sub-toggle svg { transform: rotate(180deg); }
-  }
   .g-nav-toggle {
     display: none;
     background: none;
@@ -308,8 +364,7 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
       clip-path: none;
       transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.35s;
     }
-    .g-nav .g-sub-toggle[aria-expanded='true'] + .g-sub,
-    .g-nav .g-has-sub:has(:focus-visible) .g-sub {
+    .g-nav .g-sub-toggle[aria-expanded='true'] + .g-sub {
       max-height: 640px;
       clip-path: none;
       transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s;
@@ -321,6 +376,6 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
     .g-nav .g-sub-items a { padding: 8px 4px 8px 16px; border-bottom: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .g-nav, .g-nav .g-sub, .g-sub-toggle svg { transition-duration: 0s !important; transition-delay: 0s !important; }
+    .g-nav, .g-nav .g-sub, .g-sub-toggle svg, .g-flyout, .g-flyout-scrim { transition-duration: 0s !important; transition-delay: 0s !important; }
   }
 </style>

@@ -81,7 +81,7 @@ export const leaders: Leader[] = [
   },
   {
     name: 'Jeevan Pawar',
-    title: 'VP-BD (India & Global Market), Vritti Group',
+    title: 'VP-BD (India & Global Markets), Vritti Group',
     photo: '/images/management/jeevan-pawar.jpg',
     href: '/meet-our-management/jeevan-pawar',
   },
@@ -121,10 +121,10 @@ export const sangeetaProfile: LeaderProfile = {
   ],
 };
 
-// Full profile page: /meet-our-management/jeevan-pawar (intro text from OM, 2026-11-19).
+// Full profile page: /meet-our-management/jeevan-pawar (intro text from OM, updated 2026-11-30).
 export const jeevanProfile: LeaderProfile = {
   name: 'Jeevan Pawar',
-  title: 'Vice President – Business Development (India and Global Market)',
+  title: 'Vice President – Business Development (India & Global Markets)',
   photo: '/images/management/jeevan-pawar.jpg',
   photoWidth: 419,
   photoHeight: 450,
@@ -134,7 +134,11 @@ export const jeevanProfile: LeaderProfile = {
     { label: 'X', href: '#', icon: 'twitter' },
   ],
   bio: [
-    "Mr. Jeevan Pawar is the Vice President – Business Development (India and Global Market) of Vritti Group of Companies. Having 22+ years of experience in IT and Media industry and being qualified in Computers, he is a person with strong technical knowledge, an entrepreneurial streak and a go-getter as he helped to establish a concept ‘Audio Nildhana’ for promoting films in Karnataka. He joined Vritti in 2007 and till today he is flourishing Vritti’s name in the IT and Media space. His specialty lies in Business Development of Audio Ads and Software Sales in South India. His love for technology and passion for business has contributed largely to our Group.",
+    "Mr. Jeevan Pawar is the Vice President – Business Development (India & Global Markets) at Vritti Group of Companies, bringing over two decades of experience in the IT, Media, Advertising and Technology industries.",
+    "Since joining Vritti in 2007, he has played a significant role in the company's growth, business expansion and market leadership. A technology professional with strong entrepreneurial vision and business acumen, he specializes in strategic business development, market expansion, enterprise partnerships and building innovative technology-driven business solutions.",
+    "He has been instrumental in developing and expanding Vritti's media business, particularly in transit and rural media, through innovative platforms such as Audiowala Bus Stand – India's Largest Digital Audio Network. His leadership has contributed to the expansion of Computerized Audio-Visual Announcement Systems (CAVAS) and integrated digital advertising networks across multiple states in India.",
+    "Beyond media, he has also been actively involved in expanding Vritti's IT services and software business, driving business opportunities across diverse industry segments and strengthening strategic relationships with government organizations, corporate clients and business partners.",
+    "With a strong passion for technology, innovation and entrepreneurship, Jeevan continues to drive new business opportunities, explore emerging markets and build strategic partnerships in India and international markets, contributing to Vritti Group's vision of sustainable growth and industry leadership.",
   ],
 };
 

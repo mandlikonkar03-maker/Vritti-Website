@@ -125,7 +125,9 @@ export const businesses: Business[] = [
     logo: '/images/home/logo-mindwave.png',
     logoAlt: 'Mindwave Media – Enabling Brands',
     logoWidth: 160,
-    text: '360° marketing, BTL, experiential, outdoor and digital marketing.',
+    lead: 'Mindwave Media',
+    // OM's text, first sentence (the full paragraph is on the Mindwave Media page, src/data/coming-soon.ts).
+    text: ', the media and marketing division of ISO-certified Vritti Group, is a dynamic, full-service BTL activation agency powered by a team of over 100 creative professionals.',
     href: '/business/mindwave-media', // "Website will be live soon" page for now
   },
 ];
@@ -306,7 +308,7 @@ export const groupNav: NavItem[] = [
       },
       // "Website will be live soon" pages until these businesses' own pages exist.
       { label: 'Rural Marketing', href: '/business/vritti-imedia' },
-      { label: 'Media', href: '/business/mindwave-media' },
+      { label: 'Media', href: '/business/mindwave-media', items: [{ label: 'Mindwave Media', href: '/business/mindwave-media' }] },
     ],
   },
   { label: 'Vritti Foundation', href: '/#foundation' },

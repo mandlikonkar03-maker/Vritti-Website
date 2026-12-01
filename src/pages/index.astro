@@ -138,7 +138,7 @@ const awardIcons: Record<string, string> = {
                 <img src={b.logo} alt={b.logoAlt} style={`width:${b.logoWidth}px`} loading="lazy" />
               </div>
               <h3 class="biz-label">{b.label}</h3>
-              <p class="biz-text">{b.lead && <span class="biz-lead">{b.lead}</span>} {b.text}</p>
+              <p class="biz-text">{b.lead && <span class="biz-lead">{b.lead}</span>}{/^[,.;:]/.test(b.text) ? '' : ' '}{b.text}</p>
               <span class={`biz-explore${b.href ? '' : ' is-soon'}`} title={b.href ? undefined : 'Page coming soon'}>
                 Explore <span aria-hidden="true">→</span>
               </span>

@@ -26,6 +26,8 @@ export const hero = {
       // Pexels licence: free for commercial use, no credit required).
       image: '/images/home/hero/media-bus-stand.jpg',
       alt: 'Buses lined up at a large Indian bus stand',
+      // OM's Vritti iMedia text: shown under "Vritti Group | Media" while this slide is up.
+      text: "Vritti iMedia is a leading rural marketing platform leveraging innovative audio advertising and advanced technology to connect brands with captive audiences across India's small towns and rural markets through a large digital audio network at transit locations.",
       position: '60% 50%',
     },
     {
@@ -319,16 +321,8 @@ export const groupNav: NavItem[] = [
           { label: 'AdatSoft', href: '/business/adatsoft' },
         ],
       },
-      {
-        label: 'IT Services',
-        href: '/business/it-services', // "Website will be live soon" page for now
-        items: [
-          { label: 'UI UX Designing', href: '/business/ui-ux-designing' },
-          { label: 'Website Designing', href: '/business/website-designing' },
-        ],
-      },
       // "Website will be live soon" pages until these businesses' own pages exist.
-      { label: 'Rural Marketing', href: '/business/vritti-imedia' },
+      { label: 'Rural Marketing', href: '/business/vritti-imedia', items: [{ label: 'Audiowala Bus Stand', href: '/business/audiowala-bus-stand' }] },
       { label: 'Media', href: '/business/mindwave-media', items: [{ label: 'Mindwave Media', href: '/business/mindwave-media' }] },
     ],
   },

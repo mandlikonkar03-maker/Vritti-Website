@@ -59,7 +59,7 @@ export const footer = {
       {
         title: 'Media & marketing',
         links: [
-          { label: 'Audiowala Bus Stand', href: '#' },
+          { label: 'Audiowala Bus Stand', href: '/business/audiowala-bus-stand' },
           { label: 'OOH Advertising', href: '#' },
           { label: '360 Marketing', href: '#' },
         ],

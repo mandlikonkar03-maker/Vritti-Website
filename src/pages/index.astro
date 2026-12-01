@@ -90,7 +90,7 @@ const awardIcons: Record<string, string> = {
       <div class="who-head">
         <p class="who-eyebrow">{whoWeAre.eyebrow}</p>
         <h2 class="g-title">{whoWeAre.title}</h2>
-        <p class="who-text">{whoWeAre.text}</p>
+        <p class="who-text">{whoWeAre.textParts.map((part) => typeof part === 'string' ? part : <strong class={`who-hl who-hl--${part.tone}`}>{part.word}</strong>)}</p>
       </div>
       <ul class="tile-grid">
         {whoWeAre.tiles.length
@@ -498,6 +498,11 @@ const awardIcons: Record<string, string> = {
     font-weight: 500;
     line-height: 1.4;
   }
+  .who-hl { font-weight: 700; }
+  .who-hl--it { color: #0661a9; }
+  .who-hl--ai { color: #6b3fb8; }
+  .who-hl--media { color: #d9771a; }
+  .who-hl--marketing { color: #17885a; }
   .tile-grid {
     list-style: none;
     margin: 0;

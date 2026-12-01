@@ -50,6 +50,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   hits.set(ip, recent);
   return json(200, {
     ok: true,
-    message: 'Thank you! Our team will contact you shortly to schedule your demo.',
+    message: data.kind === 'contact'
+      ? 'Thank you for reaching out! Our team will get back to you shortly.'
+      : 'Thank you! Our team will contact you shortly to schedule your demo.',
   });
 };

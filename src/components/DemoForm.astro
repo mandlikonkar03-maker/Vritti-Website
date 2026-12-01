@@ -1,10 +1,23 @@
 ---
-// Reusable "Request a Free Demo" form. Posts to /api/demo-request.
-interface Props { product?: string; submitLabel?: string }
-const { product = 'Ekatm ERP', submitLabel = 'Request a Free Demo' } = Astro.props;
+// Reusable enquiry form. Posts to /api/demo-request.
+// Default: "Request a Free Demo" for one product. With `topics` (Contact Us page) it shows a
+// "What is this about?" dropdown instead and the email is sent as a general enquiry.
+interface Props {
+  product?: string;
+  submitLabel?: string;
+  topics?: string[];
+  messagePlaceholder?: string;
+}
+const {
+  product = 'Ekatm ERP',
+  submitLabel = 'Request a Free Demo',
+  topics,
+  messagePlaceholder = 'Tell us about your business and what you would like to see in the demo.',
+} = Astro.props;
+const id = (name: string) => (topics ? `cf-${name}` : `df-${name}`);
 ---
 <form class="demo-form" novalidate data-demo-form>
-  <input type="hidden" name="product" value={product} />
+  {topics ? <input type="hidden" name="kind" value="contact" /> : <input type="hidden" name="product" value={product} />}
   <!-- Honeypot: hidden from people, bots tend to fill it -->
   <div class="hp" aria-hidden="true">
     <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
@@ -12,29 +25,38 @@ const { product = 'Ekatm ERP', submitLabel = 'Request a Free Demo' } = Astro.pro
 
   <div class="grid">
     <div class="field">
-      <label for="df-name">Name <span class="req">*</span></label>
-      <input id="df-name" name="name" type="text" placeholder="Your full name" autocomplete="name" required maxlength="120" />
+      <label for={id('name')}>Name <span class="req">*</span></label>
+      <input id={id('name')} name="name" type="text" placeholder="Your full name" autocomplete="name" required maxlength="120" />
       <p class="err" data-err="name"></p>
     </div>
     <div class="field">
-      <label for="df-email">Email address <span class="req">*</span></label>
-      <input id="df-email" name="email" type="email" placeholder="name@company.com" autocomplete="email" required maxlength="200" />
+      <label for={id('email')}>Email address <span class="req">*</span></label>
+      <input id={id('email')} name="email" type="email" placeholder="name@company.com" autocomplete="email" required maxlength="200" />
       <p class="err" data-err="email"></p>
     </div>
     <div class="field">
-      <label for="df-location">Location <span class="req">*</span></label>
-      <input id="df-location" name="location" type="text" placeholder="City, state or country" autocomplete="address-level2" required maxlength="160" />
+      <label for={id('location')}>Location <span class="req">*</span></label>
+      <input id={id('location')} name="location" type="text" placeholder="City, state or country" autocomplete="address-level2" required maxlength="160" />
       <p class="err" data-err="location"></p>
     </div>
     <div class="field">
-      <label for="df-mobile">Mobile number <span class="req">*</span></label>
-      <input id="df-mobile" name="mobile" type="tel" placeholder="+91 98765 43210" autocomplete="tel" required maxlength="20" />
+      <label for={id('mobile')}>Mobile number <span class="req">*</span></label>
+      <input id={id('mobile')} name="mobile" type="tel" placeholder="+91 98765 43210" autocomplete="tel" required maxlength="20" />
       <p class="err" data-err="mobile"></p>
     </div>
+    {topics && (
+      <div class="field field--full">
+        <label for={id('topic')}>What is this about?</label>
+        <select id={id('topic')} name="product">
+          {topics.map((t) => <option value={t}>{t}</option>)}
+        </select>
+        <p class="err" data-err="product"></p>
+      </div>
+    )}
     <div class="field field--full">
-      <label for="df-message">Write to us</label>
-      <textarea id="df-message" name="message" rows="5" maxlength="3000"
-        placeholder="Tell us about your business and what you would like to see in the demo."></textarea>
+      <label for={id('message')}>Write to us</label>
+      <textarea id={id('message')} name="message" rows="5" maxlength="3000"
+        placeholder={messagePlaceholder}></textarea>
       <p class="err" data-err="message"></p>
     </div>
   </div>
@@ -93,7 +115,7 @@ const { product = 'Ekatm ERP', submitLabel = 'Request a Free Demo' } = Astro.pro
         if (res.ok) {
           form.reset();
           status.className = 'status status--ok';
-          status.textContent = body.message ?? 'Thank you! Our team will contact you shortly to schedule your demo.';
+          status.textContent = body.message ?? 'Thank you! Our team will contact you shortly.';
         } else {
           if (body.errors) showErrors(body.errors);
           status.className = 'status status--error';
@@ -118,7 +140,7 @@ const { product = 'Ekatm ERP', submitLabel = 'Request a Free Demo' } = Astro.pro
   .field--full { grid-column: 1 / -1; }
   label { display: block; font-size: 13px; font-weight: 500; color: var(--navy); margin-bottom: 8px; }
   .req { color: var(--danger); }
-  input, textarea {
+  input, textarea, select {
     width: 100%;
     font: 400 14.5px/1.4 var(--font);
     color: var(--navy);
@@ -129,8 +151,14 @@ const { product = 'Ekatm ERP', submitLabel = 'Request a Free Demo' } = Astro.pro
     transition: border-color 0.2s, box-shadow 0.2s;
   }
   textarea { resize: vertical; min-height: 100px; }
+  select {
+    appearance: none;
+    padding-right: 38px;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d7182' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 16px;
+    cursor: pointer;
+  }
   input::placeholder, textarea::placeholder { color: #8d9ca9; }
-  input:focus, textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.12); }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.12); }
   [aria-invalid='true'] { border-color: var(--danger); }
   .err { min-height: 18px; margin: 4px 0 6px; font-size: 12px; color: var(--danger); }
   .btn { margin-top: 4px; }

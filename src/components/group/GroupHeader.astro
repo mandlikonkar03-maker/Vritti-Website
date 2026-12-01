@@ -104,6 +104,13 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
     const firstLi = subToggles[0]?.closest<HTMLElement>('.g-has-sub');
     const shift = firstLi ? firstLi.getBoundingClientRect().left - li.getBoundingClientRect().left : 0;
     sub.style.left = `${shift - 20}px`;
+    // A wide menu (Business) slides left just enough to end at the header's right edge, so no column is cut off.
+    const inner = header.querySelector<HTMLElement>('.g-header-inner');
+    if (inner) {
+      const limit = inner.getBoundingClientRect().right - parseFloat(getComputedStyle(inner).paddingRight) + 20;
+      const over = sub.getBoundingClientRect().right - limit;
+      if (over > 0) sub.style.left = `${shift - 20 - over}px`;
+    }
     flyout.style.height = `${sub.offsetHeight + PAD_TOP + PAD_BOTTOM}px`;
     header.classList.add('has-flyout');
   };
@@ -269,7 +276,7 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
       transition: opacity 0.4s ease, visibility 0s;
     }
   }
-  /* Business: columns side by side (Technology | IT Services | Rural Marketing + Media) */
+  /* Business: columns side by side (Technology | IT Services | Rural Marketing | Media) */
   @media (min-width: 901px) {
     .g-nav .g-sub--cols {
       display: grid;
@@ -278,12 +285,9 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
       grid-auto-columns: max-content;
       align-items: stretch; /* columns run full height so the dividers line up */
     }
-    .g-nav .g-sub--cols > li { padding: 0 44px 0 0; }
-    .g-nav .g-sub--cols > li:has(> .g-sub-items) { grid-row: span 2; }
-    /* a soft divider before each new column */
-    .g-nav .g-sub--cols > li + li:has(> .g-sub-items),
-    .g-nav .g-sub--cols > li:not(:has(> .g-sub-items)):nth-child(3) { border-left: 1px solid #eef0f2; padding-left: 24px; }
-    .g-nav .g-sub--cols > li:not(:has(> .g-sub-items)):nth-child(n + 4) { padding-left: 24px; border-left: 1px solid #eef0f2; }
+    /* every business is its own full-height column with a soft divider before it */
+    .g-nav .g-sub--cols > li { grid-row: span 2; padding: 0 clamp(12px, 1.6vw, 28px); border-left: 1px solid #eef0f2; }
+    .g-nav .g-sub--cols > li:first-child { padding-left: 0; border-left: 0; }
     .g-nav .g-sub--cols a.g-sub-head { padding-bottom: 12px; letter-spacing: 0.06em; }
     .g-nav .g-sub--cols .g-sub-items { margin: 0; }
     .g-nav .g-sub--cols .g-sub-items a { padding: 7px 20px; font-size: 14px; color: #6f7680; }

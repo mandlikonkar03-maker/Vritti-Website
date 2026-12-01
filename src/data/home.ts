@@ -29,14 +29,26 @@ export const hero = {
       // (pexels.com/photo/29495753, Pexels licence: free for commercial use, no credit required).
       image: '/images/home/hero/marketing-haridwar.jpg',
       alt: 'Temples and pilgrims along the Ganga at Har Ki Pauri ghat, Haridwar',
-      // Kumbh Mela campaign shown over the photo (from OM's banner). The collage is cut from that banner.
+      href: '/business/mindwave-media',
+      linkLabel: 'Marketing: explore Mindwave Media',
+      // OM's Marketing text: shown under "Vritti Group | Marketing" while this slide is up.
+      text: 'Mindwave Media, the media wing of ISO-certified Vritti Group, is a 360-degree media and marketing agency backed by 100+ creative professionals. We specialise in Urban & Rural Activations, Outdoor Advertising, Brand Consulting, CSR, Events, and Digital Campaigns, helping brands expand their reach and build a strong presence across diverse markets.',
+      // Kumbh Mela campaign shown over the photo (from OM's banner). The cluster photos are cut from that banner.
       promo: {
         titleTop: "India's Biggest",
         titleBottom: 'Spiritual Gathering',
         reach: '21+ crore',
         line: 'devotees at',
         place: 'Haridwar Ardh Kumbh Mela 2027',
-        collage: '/images/home/hero/kumbh-collage.webp',
+        cluster: [
+          '/images/home/hero/kumbh/01-ghat.webp',
+          '/images/home/hero/kumbh/02-hoarding.webp',
+          '/images/home/hero/kumbh/03-kiosk.webp',
+          '/images/home/hero/kumbh/04-vans.webp',
+          '/images/home/hero/kumbh/05-booth.webp',
+          '/images/home/hero/kumbh/06-lost-found.webp',
+          '/images/home/hero/kumbh/07-tower.webp',
+        ],
         collageAlt: 'Vritti iMedia outdoor activations at the Kumbh Mela: kiosks, branded vans, hoardings and a lost & found centre around the Haridwar clock tower',
       },
     },
@@ -46,8 +58,10 @@ export const hero = {
     alt: string;
     href?: string;
     linkLabel?: string;
-    /** Campaign shown on the right of the slide (top on phones): headline on top, round photo collage, then "Reach <reach> <line> <place>". */
-    promo?: { titleTop: string; titleBottom: string; reach: string; line: string; place: string; collage: string; collageAlt: string };
+    /** Line under the headline for this slide; slides without one show hero.text. */
+    text?: string;
+    /** Campaign shown on the right of the slide (top on phones): headline on top, cluster of photos (first one in the middle), then "Reach <reach> <line> <place>". */
+    promo?: { titleTop: string; titleBottom: string; reach: string; line: string; place: string; cluster: string[]; collageAlt: string };
   }[],
   text: 'Vritti Group is a diversified technology, media and marketing enterprise helping businesses grow through technology, innovation and market access.',
 };
@@ -125,9 +139,7 @@ export const businesses: Business[] = [
     logo: '/images/home/logo-mindwave.png',
     logoAlt: 'Mindwave Media – Enabling Brands',
     logoWidth: 160,
-    lead: 'Mindwave Media',
-    // OM's text, first sentence (the full paragraph is on the Mindwave Media page, src/data/coming-soon.ts).
-    text: ', the media and marketing division of ISO-certified Vritti Group, is a dynamic, full-service BTL activation agency powered by a team of over 100 creative professionals.',
+    text: '360° marketing, BTL, experiential, outdoor and digital marketing.',
     href: '/business/mindwave-media', // "Website will be live soon" page for now
   },
 ];

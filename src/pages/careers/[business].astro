@@ -24,31 +24,30 @@ const applyHref = (title: string, rrf: string) =>
 
   <section class="g-section j-list">
     <div class="g-container">
-      <form class="j-filters" role="search" aria-label="Filter job openings" onsubmit="return false">
-        <label class="j-field">
-          <span class="visually-hidden">Job title, skill or keyword</span>
-          <input type="search" name="q" placeholder="Job Title, Skill, Keyword" autocomplete="off" />
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L21 21" /></svg>
-        </label>
-        <label class="j-field">
-          <span class="visually-hidden">Job type</span>
-          <select name="type">
-            <option value="">Select Job Type</option>
-            {types.map((t) => <option value={t}>{t}</option>)}
-          </select>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-        </label>
-        <label class="j-field">
-          <span class="visually-hidden">Location</span>
-          <select name="location">
-            <option value="">Select Location</option>
-            {locations.map((l) => <option value={l}>{l}</option>)}
-          </select>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-        </label>
-      </form>
-
-      <p class="j-count" aria-live="polite"><span data-count>{list.length}</span> Job Openings</p>
+      <div class="j-toolbar">
+        <p class="j-count" aria-live="polite"><span data-count>{list.length}</span> Job Openings</p>
+        <form class="j-filters" role="search" aria-label="Filter job openings" onsubmit="return false">
+          <label class="j-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <span class="visually-hidden">Job title, skill or keyword</span>
+            <input type="search" name="q" placeholder="Job Title, Skill, Keyword" autocomplete="off" />
+          </label>
+          <label class="j-select">
+            <span class="visually-hidden">Job type</span>
+            <select name="type">
+              <option value="">Select Job Type</option>
+              {types.map((t) => <option value={t}>{t}</option>)}
+            </select>
+          </label>
+          <label class="j-select">
+            <span class="visually-hidden">Location</span>
+            <select name="location">
+              <option value="">Select Location</option>
+              {locations.map((l) => <option value={l}>{l}</option>)}
+            </select>
+          </label>
+        </form>
+      </div>
 
       <div class="j-grid">
         {list.map((j) => (
@@ -130,37 +129,49 @@ const applyHref = (title: string, rrf: string) =>
   .j-crumb a { color: var(--g-blue); text-decoration: none; }
   .j-crumb a:hover { text-decoration: underline; }
 
-  /* Filters */
-  .j-filters {
-    display: grid;
-    grid-template-columns: 1.25fr 1fr 1fr;
-    gap: clamp(12px, 1.6vw, 24px);
+  /* Filters: same look as the News & PR page search and sort (pill fields, thin grey border). */
+  .j-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 24px;
+    padding-bottom: clamp(20px, 2.5vw, 28px);
+    margin-bottom: var(--section-head-gap);
+    border-bottom: 1px solid var(--line);
   }
-  .j-field { position: relative; display: block; }
-  .j-field input,
-  .j-field select {
-    width: 100%;
-    height: 54px;
-    padding: 0 48px 0 20px;
-    border: 1.5px solid var(--g-blue);
-    border-radius: 8px;
-    background: #fff;
-    color: var(--g-ink);
-    font: 500 16px var(--font);
-    appearance: none;
-    -webkit-appearance: none;
-  }
-  .j-field input::placeholder { color: #333; opacity: 1; }
-  .j-field input:focus, .j-field select:focus { outline: 3px solid rgba(6, 97, 169, 0.2); outline-offset: 1px; }
-  .j-field svg {
-    position: absolute; right: 16px; top: 50%;
-    width: 22px; height: 22px; transform: translateY(-50%);
-    fill: none; stroke: var(--g-blue); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+  .j-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-left: auto; }
+  .j-search { position: relative; display: flex; align-items: center; }
+  .j-search svg {
+    position: absolute;
+    left: 14px;
+    width: 15px;
+    height: 15px;
+    color: var(--muted);
     pointer-events: none;
   }
+  .j-select { display: block; }
+  .j-search input,
+  .j-select select {
+    height: 40px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--navy);
+    font: 400 var(--fs-small) var(--font);
+  }
+  .j-search input { width: 240px; padding: 0 16px 0 38px; }
+  .j-select select {
+    padding: 0 36px 0 16px;
+    appearance: none;
+    -webkit-appearance: none;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f2a3d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 14px center / 12px no-repeat;
+    cursor: pointer;
+  }
+  .j-search input:focus, .j-select select:focus { outline: 2px solid rgba(6, 97, 169, 0.25); border-color: var(--g-blue); }
 
   .j-count {
-    margin: 22px 0 var(--section-head-gap);
+    margin: 0;
     color: #8a8a8a;
     font-size: 14px;
     font-weight: 600;
@@ -229,8 +240,11 @@ const applyHref = (title: string, rrf: string) =>
     .j-grid { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 768px) {
-    .j-filters { grid-template-columns: 1fr; }
-    .j-field input, .j-field select { height: 48px; font-size: 15px; }
+    .j-filters { width: 100%; margin-left: 0; }
+    .j-search { flex: 1 1 100%; }
+    .j-search input { width: 100%; }
+    .j-select { flex: 1 1 0; min-width: 0; }
+    .j-select select { width: 100%; }
     .j-grid { grid-template-columns: 1fr; }
   }
 </style>

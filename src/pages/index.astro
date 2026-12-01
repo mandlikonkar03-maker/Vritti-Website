@@ -632,7 +632,7 @@ const awardIcons: Record<string, string> = {
   }
 
   /* Who we are */
-  .who-head { text-align: center; max-width: 1140px; margin: 0 auto 48px; }
+  .who-head { text-align: center; max-width: 1140px; margin: 0 auto var(--section-head-gap); }
   .who-eyebrow {
     margin: 0 0 14px;
     font-size: clamp(11px, 0.85vw, 14px);
@@ -866,7 +866,7 @@ const awardIcons: Record<string, string> = {
 
   /* How we think / core values */
   .values { padding: var(--section-y) 0; text-align: center; }
-  .values-head { margin-bottom: clamp(28px, 3vw, 44px); }
+  .values-head { margin-bottom: var(--section-head-gap); }
   .values-title {
     color: var(--g-orange);
     font-size: var(--fs-h2);
@@ -924,7 +924,7 @@ const awardIcons: Record<string, string> = {
   .value p { margin: 6px 0 0; max-width: 18ch; font-size: clamp(12px, 0.95vw, 14px); line-height: 1.35; }
 
   /* Awards & Recognition */
-  .awards-title { text-align: center; margin-bottom: clamp(24px, 2.6vw, 40px); }
+  .awards-title { text-align: center; margin-bottom: var(--section-head-gap); }
   .awards-grid {
     list-style: none;
     margin: 0 auto;
@@ -1012,7 +1012,7 @@ const awardIcons: Record<string, string> = {
   /* Map */
   /* Foundation */
   .foundation { padding-top: var(--section-y); }
-  .foundation-head { margin-bottom: 32px; }
+  .foundation-head { margin-bottom: var(--section-head-gap); }
   .foundation-band { background: var(--g-blue); color: #fff; padding: 38px 0 52px; }
   .foundation-inner {
     display: grid;

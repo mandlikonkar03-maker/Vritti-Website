@@ -13,6 +13,11 @@ export type ComingSoon = {
   /** Official logo, if we have one. Without it the name is shown as text. */
   logo?: string;
   logoWidth?: number;
+  /** Wide banner shown as the hero background. Its left side should be empty, since the text sits there. */
+  hero?: string;
+  heroAlt?: string;
+  /** Replaces `group` as the small label above the logo. */
+  eyebrow?: string;
 };
 
 export const comingSoon: ComingSoon[] = [
@@ -59,6 +64,9 @@ export const comingSoon: ComingSoon[] = [
     text: 'A unique and innovative marketing mix for rural India.',
     logo: '/images/home/logo-vritti-imedia.png',
     logoWidth: 240,
+    eyebrow: 'Vritti Group | Marketing',
+    hero: '/images/business/vritti-imedia-hero.jpg',
+    heroAlt: "India's Biggest Spiritual Gathering: reach 21+ crore devotees at Haridwar Ardh Kumbh Mela 2027",
   },
   {
     slug: 'mindwave-media',

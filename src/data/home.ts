@@ -36,6 +36,18 @@ export const whoWeAre = {
   eyebrow: 'Who we are',
   title: 'One Group. One Purpose.',
   text: 'Vritti began with technology and has evolved into a diversified group spanning enterprise software, IT services, AI, media and marketing solutions.',
+  // Same sentence split into parts so the business words can be coloured (colours in index.astro .who-hl--*).
+  textParts: [
+    'Vritti began with technology and has evolved into a diversified group spanning enterprise software, ',
+    { word: 'IT Services', tone: 'it' },
+    ', ',
+    { word: 'AI', tone: 'ai' },
+    ', ',
+    { word: 'Media', tone: 'media' },
+    ' and ',
+    { word: 'Marketing', tone: 'marketing' },
+    ' solutions.',
+  ] as (string | { word: string; tone: string })[],
   // Photos from Vritti's early days, shown black and white (the files are already greyscale).
   // To swap one, replace the file in public/images/home/who/ (square, ~480px) or edit this list.
   // While this list is empty the grid shows 14 placeholder tiles.

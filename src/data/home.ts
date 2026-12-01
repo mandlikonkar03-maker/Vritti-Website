@@ -22,17 +22,10 @@ export const hero = {
     },
     {
       word: 'Media',
-      // Bus shelter at night. Photo on Pexels (pexels.com/photo/31508676, Pexels licence: free for commercial use).
-      image: '/images/home/hero/media-bus-stop.jpg',
-      alt: 'A lit bus shelter at night',
-      position: '35% 50%',
-      // Glowing bus-shelter ad panel drawn over the photo.
-      ad: {
-        eyebrow: 'Bus Shelter Advertising',
-        titleTop: 'Your Brand',
-        titleBottom: 'Here',
-        line: 'Be seen where the city waits',
-      },
+      // Indian bus stand with colourful buses and passengers. Photo on Pexels (pexels.com/photo/30425142,
+      // Pexels licence: free for commercial use, no credit required).
+      image: '/images/home/hero/media-bus-stand.jpg',
+      alt: 'Passengers beside colourful buses at an Indian bus stand',
     },
     {
       word: 'Marketing',

@@ -13,7 +13,7 @@ export const newsHero = {
   text: 'Explore the latest news, announcements, achievements and milestones from Vritti Solutions.',
 };
 
-export const newsCategories = ['Awards', 'Campaigns', 'Rural Media', 'Industry'] as const;
+export const newsCategories = ['Awards', 'Campaigns', 'Rural Media', 'Technology'] as const;
 export type NewsCategory = (typeof newsCategories)[number];
 
 export type NewsItem = {
@@ -44,7 +44,7 @@ export const newsItems: NewsItem[] = [
   },
   {
     title: 'Standardization in Manufacturing Industry',
-    category: 'Industry',
+    category: 'Technology',
     date: '2021-09-01',
     excerpt:
       'Take a look at Mr. Veerendra Jamdade, Founder of Vritti Solutions sharing his insightful statement on promoting security in the manufacturing industry.',

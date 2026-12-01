@@ -22,10 +22,11 @@ export const hero = {
     },
     {
       word: 'Media',
-      // Indian bus stand with colourful buses and passengers. Photo on Pexels (pexels.com/photo/30425142,
+      // Indian bus terminal with rows of buses. Photo on Pexels (pexels.com/photo/15106175,
       // Pexels licence: free for commercial use, no credit required).
       image: '/images/home/hero/media-bus-stand.jpg',
-      alt: 'Passengers beside colourful buses at an Indian bus stand',
+      alt: 'Buses lined up at a large Indian bus stand',
+      position: '60% 50%',
     },
     {
       word: 'Marketing',

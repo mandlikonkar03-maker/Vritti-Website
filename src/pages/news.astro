@@ -52,7 +52,7 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 ---
 <GroupLayout title="News & PR – Vritti Group" description={newsHero.text}>
   <section class="n-hero">
-    <div class="g-container">
+    <div class="g-container n-hero-inner">
       <p class="n-eyebrow">{newsHero.eyebrow}</p>
       <h1>{newsHero.title}</h1>
       <p class="n-lead">{newsHero.text}</p>
@@ -361,13 +361,18 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 
 <style>
   .n-hero {
-    background: var(--bg-soft);
+    /* Self-made banner in the About Us / Contact Us style (public/images/news/hero.svg). */
+    background: #0661a9 url('/images/news/hero.svg') center / cover no-repeat;
+    color: #fff;
+    min-height: clamp(240px, 28vw, 440px);
+    display: flex;
+    align-items: center;
     text-align: center;
-    padding: clamp(40px, 5vw, 72px) 0 clamp(40px, 5vw, 64px);
+    padding: clamp(40px, 5vw, 80px) 0;
   }
   .n-eyebrow {
     margin: 0 0 12px;
-    color: var(--g-blue);
+    color: #ffd08a;
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.22em;
@@ -375,18 +380,21 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
   }
   .n-hero h1 {
     margin: 0;
-    color: var(--navy);
     font-size: var(--fs-page-title);
     font-weight: var(--fw-heading);
-    line-height: 1.15;
+    line-height: 1.1;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.3);
   }
   .n-lead {
-    max-width: 520px;
+    max-width: 640px;
     margin: 14px auto 0;
-    color: var(--muted);
-    font-size: var(--fs-lead);
-    line-height: 1.65;
+    text-wrap: balance;
+    font-size: clamp(14px, 1.1vw, 17px);
+    font-weight: var(--fw-text);
+    line-height: 1.6;
+    opacity: 0.9;
   }
+  .n-hero-inner { width: 100%; }
   .n-tabs {
     position: relative;
     display: inline-flex;

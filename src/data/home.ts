@@ -25,10 +25,20 @@ export const hero = {
     },
     {
       word: 'Marketing',
-      // OM's Haridwar Ardh Kumbh Mela 2027 banner (right part of it; the banner has its own text).
-      image: '/images/home/hero/marketing-kumbh.jpg',
-      alt: "India's Biggest Spiritual Gathering: reach 21+ crore devotees at Haridwar Ardh Kumbh Mela 2027",
-      banner: true,
+      // Har Ki Pauri ghat, Haridwar (home of the Kumbh Mela). Photo: Indu Bikash Sarker on Pexels
+      // (pexels.com/photo/29495753, Pexels licence: free for commercial use, no credit required).
+      image: '/images/home/hero/marketing-haridwar.jpg',
+      alt: 'Temples and pilgrims along the Ganga at Har Ki Pauri ghat, Haridwar',
+      // Kumbh Mela campaign shown over the photo (from OM's banner). The collage is cut from that banner.
+      promo: {
+        titleTop: "India's Biggest",
+        titleBottom: 'Spiritual Gathering',
+        reach: '21+ crore',
+        line: 'devotees at',
+        place: 'Haridwar Ardh Kumbh Mela 2027',
+        collage: '/images/home/hero/kumbh-collage.webp',
+        collageAlt: 'Vritti iMedia outdoor activations at the Kumbh Mela: kiosks, branded vans, hoardings and a lost & found centre around the Haridwar clock tower',
+      },
     },
   ] as {
     word: string;
@@ -36,8 +46,8 @@ export const hero = {
     alt: string;
     href?: string;
     linkLabel?: string;
-    /** A designed banner with its own text: shown whole on the right (below the text on phones), not darkened or cropped. */
-    banner?: boolean;
+    /** Campaign shown on the right of the slide (top on phones): headline on top, round photo collage, then "Reach <reach> <line> <place>". */
+    promo?: { titleTop: string; titleBottom: string; reach: string; line: string; place: string; collage: string; collageAlt: string };
   }[],
   text: 'Vritti Group is a diversified technology, media and marketing enterprise helping businesses grow through technology, innovation and market access.',
 };
@@ -115,7 +125,9 @@ export const businesses: Business[] = [
     logo: '/images/home/logo-mindwave.png',
     logoAlt: 'Mindwave Media – Enabling Brands',
     logoWidth: 160,
-    text: '360° marketing, BTL, experiential, outdoor and digital marketing.',
+    lead: 'Mindwave Media',
+    // OM's text, first sentence (the full paragraph is on the Mindwave Media page, src/data/coming-soon.ts).
+    text: ', the media and marketing division of ISO-certified Vritti Group, is a dynamic, full-service BTL activation agency powered by a team of over 100 creative professionals.',
     href: '/business/mindwave-media', // "Website will be live soon" page for now
   },
 ];
@@ -296,7 +308,7 @@ export const groupNav: NavItem[] = [
       },
       // "Website will be live soon" pages until these businesses' own pages exist.
       { label: 'Rural Marketing', href: '/business/vritti-imedia' },
-      { label: 'Media', href: '/business/mindwave-media' },
+      { label: 'Media', href: '/business/mindwave-media', items: [{ label: 'Mindwave Media', href: '/business/mindwave-media' }] },
     ],
   },
   { label: 'Vritti Foundation', href: '/#foundation' },

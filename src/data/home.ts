@@ -192,8 +192,8 @@ export const builtOverTime = {
     { src: '/images/home/built/12.jpg', alt: 'Vritti office team' },
   ] as { src: string; alt: string }[],
   stats: [
-    { value: '20', plus: true, label: ['Years in', 'industry'], big: true },
-    { value: '12,999', plus: true, label: ['Clients'] },
+    { value: '20+', label: ['Years in', 'industry'], big: true },
+    { value: '12,999+', label: ['Clients'] },
     { value: '112+', label: ['Awards &', 'recognition'] },
   ],
 };

@@ -12,16 +12,27 @@ export const hero = {
   slides: [
     {
       word: 'Technology',
-      image: '/images/home/hero/technology.jpg',
-      alt: 'The Vritti Solutions team in the office',
+      // Developer at work in a modern office. Photo on Pexels (pexels.com/photo/36706460, Pexels licence:
+      // free for commercial use, no credit required).
+      image: '/images/home/hero/technology-developer.jpg',
+      alt: 'A software developer writing code on two monitors in an office',
       // While this word is showing, clicking the banner opens this page.
       href: '/technology/ekatm-erp',
       linkLabel: 'Technology: explore Ekatm ERP',
     },
     {
       word: 'Media',
-      image: '/images/home/hero/vritti-imedia.jpg',
-      alt: 'A rural Indian vegetable market',
+      // Bus shelter at night. Photo on Pexels (pexels.com/photo/31508676, Pexels licence: free for commercial use).
+      image: '/images/home/hero/media-bus-stop.jpg',
+      alt: 'A lit bus shelter at night',
+      position: '35% 50%',
+      // Glowing bus-shelter ad panel drawn over the photo.
+      ad: {
+        eyebrow: 'Bus Shelter Advertising',
+        titleTop: 'Your Brand',
+        titleBottom: 'Here',
+        line: 'Be seen where the city waits',
+      },
     },
     {
       word: 'Marketing',
@@ -58,6 +69,10 @@ export const hero = {
     alt: string;
     href?: string;
     linkLabel?: string;
+    /** Focus point of the photo (CSS object-position), e.g. '70% 50%'. */
+    position?: string;
+    /** Lit bus-shelter style ad panel shown on the right (top on phones). */
+    ad?: { eyebrow: string; titleTop: string; titleBottom: string; line: string };
     /** Line under the headline for this slide; slides without one show hero.text. */
     text?: string;
     /** Campaign shown on the right of the slide (top on phones): headline on top, cluster of photos (first one in the middle), then "Reach <reach> <line> <place>". */

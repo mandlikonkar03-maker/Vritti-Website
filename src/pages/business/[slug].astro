@@ -1,0 +1,206 @@
+---
+// "Website will be live soon" page for businesses that don't have their own
+// page yet. One shared template; the list lives in src/data/coming-soon.ts.
+import GroupLayout from '../../layouts/GroupLayout.astro';
+import { comingSoon, comingSoonHref, type ComingSoon } from '../../data/coming-soon';
+
+export function getStaticPaths() {
+  return comingSoon.map((b) => ({ params: { slug: b.slug }, props: { business: b } }));
+}
+
+const { business } = Astro.props as { business: ComingSoon };
+const others = comingSoon.filter((b) => b.slug !== business.slug && b.group === business.group);
+---
+<GroupLayout
+  title={`${business.name} | Website will be live soon | Vritti`}
+  description={`${business.name} by Vritti. ${business.text} The website will be live soon.`}
+>
+  <section class="cs" aria-labelledby="cs-title">
+    <div class="cs-glow" aria-hidden="true"></div>
+    <div class="g-container cs-inner">
+      <p class="cs-eyebrow cs-in" style="--d: 0ms">{business.group}</p>
+
+      {business.logo ? (
+        <img
+          class="cs-logo cs-in"
+          style={`--d: 80ms; width: ${business.logoWidth ?? 200}px`}
+          src={business.logo}
+          alt={business.name}
+        />
+      ) : (
+        <p class="cs-name cs-in" style="--d: 80ms">{business.name}</p>
+      )}
+
+      <h1 id="cs-title" class="cs-title cs-in" style="--d: 160ms">
+        Website will be live soon
+      </h1>
+      <p class="cs-text cs-in" style="--d: 240ms">
+        {business.text} We're putting the finishing touches on its new home online.
+      </p>
+
+      <p class="cs-badge cs-in" style="--d: 320ms">
+        <span class="cs-dot" aria-hidden="true"></span>
+        Coming soon
+      </p>
+
+      <div class="cs-actions cs-in" style="--d: 400ms">
+        <a class="cs-btn cs-btn--primary" href="/">Back to home</a>
+        <a class="cs-btn" href="mailto:enquiry@vritti.co.in">Write to us</a>
+      </div>
+
+      {others.length > 0 && (
+        <nav class="cs-more cs-in" style="--d: 480ms" aria-label={`More from ${business.group}`}>
+          <span>Also in {business.group}:</span>
+          {business.group === 'Technology' && <a href="/technology/ekatm-erp">Ekatm</a>}
+          {others.map((o) => <a href={comingSoonHref(o.slug)}>{o.name}</a>)}
+        </nav>
+      )}
+    </div>
+  </section>
+</GroupLayout>
+
+<style>
+  .cs {
+    position: relative;
+    overflow: hidden;
+    min-height: calc(100vh - 220px);
+    min-height: calc(100svh - 220px);
+    display: grid;
+    place-items: center;
+    padding: clamp(56px, 8vw, 110px) 0;
+    background: linear-gradient(180deg, #f5f9fd 0%, var(--bg-soft) 100%);
+    text-align: center;
+  }
+  /* Soft blue and orange light behind the text; drifts very slowly. */
+  .cs-glow {
+    position: absolute;
+    inset: -20%;
+    background:
+      radial-gradient(38% 42% at 30% 40%, rgba(6, 97, 169, 0.10), transparent 70%),
+      radial-gradient(32% 36% at 72% 62%, rgba(235, 158, 46, 0.10), transparent 70%);
+    animation: cs-drift 18s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  .cs-inner { position: relative; max-width: 720px; }
+
+  .cs-eyebrow {
+    margin: 0 0 18px;
+    color: var(--g-orange);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .cs-logo { display: block; max-width: 70vw; height: auto; margin: 0 auto 26px; }
+  .cs-name {
+    margin: 0 0 22px;
+    color: var(--navy);
+    font-size: clamp(30px, 3.6vw, 48px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  .cs-title {
+    margin: 0;
+    color: var(--g-blue);
+    font-size: var(--fs-h2);
+    font-weight: var(--fw-heading);
+    line-height: 1.2;
+  }
+  .cs-text {
+    margin: 14px auto 0;
+    max-width: 520px;
+    color: var(--g-text);
+    font-size: var(--fs-lead);
+    line-height: 1.6;
+  }
+
+  .cs-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 26px 0 0;
+    padding: 7px 16px;
+    border: 1px solid rgba(6, 97, 169, 0.18);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.7);
+    color: var(--navy);
+    font-size: var(--fs-small);
+    font-weight: 500;
+  }
+  .cs-dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--g-orange);
+  }
+  .cs-dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--g-orange);
+    animation: cs-breathe 2.8s ease-in-out infinite;
+  }
+
+  .cs-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 30px;
+  }
+  .cs-btn {
+    display: inline-block;
+    padding: 11px 24px;
+    border: 1px solid var(--g-blue);
+    border-radius: 999px;
+    color: var(--g-blue);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  }
+  .cs-btn:hover, .cs-btn:focus-visible { background: rgba(6, 97, 169, 0.08); }
+  .cs-btn--primary { background: var(--g-blue); color: #fff; }
+  .cs-btn--primary:hover, .cs-btn--primary:focus-visible { background: #054f8a; border-color: #054f8a; }
+
+  .cs-more {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 18px;
+    margin-top: 34px;
+    color: var(--muted);
+    font-size: var(--fs-small);
+  }
+  .cs-more a { color: var(--g-blue); text-decoration: none; font-weight: 500; transition: color 0.3s ease; }
+  .cs-more a:hover, .cs-more a:focus-visible { color: var(--g-orange); }
+
+  /* Gentle entrance: each line fades up a few pixels, one after another. */
+  .cs-in {
+    opacity: 0;
+    transform: translateY(8px);
+    animation: cs-in 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    animation-delay: var(--d, 0ms);
+  }
+  @keyframes cs-in { to { opacity: 1; transform: none; } }
+  @keyframes cs-breathe {
+    0%, 100% { transform: scale(1); opacity: 0.55; }
+    50% { transform: scale(2.4); opacity: 0; }
+  }
+  @keyframes cs-drift {
+    from { transform: translate3d(-2%, -1%, 0); }
+    to { transform: translate3d(2%, 1%, 0); }
+  }
+
+  @media (max-width: 600px) {
+    .cs { min-height: calc(100svh - 160px); }
+    .cs-btn { padding: 10px 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cs-in { opacity: 1; transform: none; animation: none; }
+    .cs-glow, .cs-dot::after { animation: none; }
+  }
+</style>

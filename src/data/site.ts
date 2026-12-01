@@ -39,8 +39,8 @@ export const footer = {
         title: 'Business',
         links: [
           { label: 'Vritti Solutions', href: '/technology/ekatm-erp' },
-          { label: 'Vritti I Media', href: '/#businesses' },
-          { label: 'Mindwave Media', href: '/#businesses' },
+          { label: 'Vritti I Media', href: '/business/vritti-imedia' },
+          { label: 'Mindwave Media', href: '/business/mindwave-media' },
         ],
       },
     ],
@@ -49,9 +49,9 @@ export const footer = {
         title: 'Quick links',
         links: [
           { label: 'Ekatm', href: '/technology/ekatm-erp' },
-          { label: 'AdatSoft', href: '#' },
-          { label: 'PetroSoft India', href: '#' },
-          { label: 'Simplify Practices', href: '#' },
+          { label: 'AdatSoft', href: '/business/adatsoft' },
+          { label: 'PetroSoft India', href: '/business/petrosoft' },
+          { label: 'Simplify Practices', href: '/business/simplify-practice' },
         ],
       },
     ],

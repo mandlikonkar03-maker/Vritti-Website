@@ -86,7 +86,7 @@ export const businesses: Business[] = [
     logoWidth: 220,
     lead: 'Vritti iMedia',
     text: 'offers a unique & innovative Marketing Mix in Rural Marketing with our state-of-the-art technology and creativity.',
-    // href: '/business/vritti-imedia',  ← add when the page exists
+    href: '/business/vritti-imedia', // "Website will be live soon" page for now
   },
   {
     label: 'Marketing',
@@ -94,7 +94,7 @@ export const businesses: Business[] = [
     logoAlt: 'Mindwave Media – Enabling Brands',
     logoWidth: 160,
     text: '360° marketing, BTL, experiential, outdoor and digital marketing.',
-    // href: '/business/mindwave-media',
+    href: '/business/mindwave-media', // "Website will be live soon" page for now
   },
 ];
 
@@ -257,23 +257,23 @@ export const groupNav: NavItem[] = [
         href: '/technology/ekatm-erp',
         items: [
           { label: 'Ekatm', href: '/technology/ekatm-erp' },
-          // Placeholders until these product pages exist.
-          { label: 'Simplify Practice', href: '/#businesses' },
-          { label: 'PetroSoft', href: '/#businesses' },
-          { label: 'AdatSoft', href: '/#businesses' },
+          // These open a "Website will be live soon" page (src/data/coming-soon.ts) until their own pages exist.
+          { label: 'Simplify Practice', href: '/business/simplify-practice' },
+          { label: 'PetroSoft', href: '/business/petrosoft' },
+          { label: 'AdatSoft', href: '/business/adatsoft' },
         ],
       },
       {
         label: 'IT Services',
-        href: '/#businesses', // placeholder until the IT Services page exists
+        href: '/business/it-services', // "Website will be live soon" page for now
         items: [
-          { label: 'UI UX Designing', href: '/#businesses' },
-          { label: 'Website Designing', href: '/#businesses' },
+          { label: 'UI UX Designing', href: '/business/ui-ux-designing' },
+          { label: 'Website Designing', href: '/business/website-designing' },
         ],
       },
-      // Placeholders until these business pages exist: they scroll to the home page's Businesses section.
-      { label: 'Rural Marketing', href: '/#businesses' },
-      { label: 'Media', href: '/#businesses' },
+      // "Website will be live soon" pages until these businesses' own pages exist.
+      { label: 'Rural Marketing', href: '/business/vritti-imedia' },
+      { label: 'Media', href: '/business/mindwave-media' },
     ],
   },
   { label: 'Vritti Foundation', href: '/#foundation' },

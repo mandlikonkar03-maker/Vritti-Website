@@ -25,10 +25,10 @@ export const hero = {
     },
     {
       word: 'Marketing',
-      // OM's Haridwar Ardh Kumbh Mela 2027 banner (right part of it; the banner has its own text).
-      image: '/images/home/hero/marketing-kumbh.jpg',
-      alt: "India's Biggest Spiritual Gathering: reach 21+ crore devotees at Haridwar Ardh Kumbh Mela 2027",
-      banner: true,
+      // Har Ki Pauri ghat, Haridwar (home of the Kumbh Mela). Photo: Indu Bikash Sarker on Pexels
+      // (pexels.com/photo/29495753, Pexels licence: free for commercial use, no credit required).
+      image: '/images/home/hero/marketing-haridwar.jpg',
+      alt: 'Temples and pilgrims along the Ganga at Har Ki Pauri ghat, Haridwar',
     },
   ] as {
     word: string;

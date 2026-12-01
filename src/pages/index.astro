@@ -70,6 +70,7 @@ const awardIcons: Record<string, string> = {
             </svg>
             <p class="promo-line">
               Reach <strong class="promo-reach">{s.promo.reach}</strong> {s.promo.line}
+              <span class="promo-place">{s.promo.place}</span>
             </p>
           </div>
           <img class="promo-collage" src={s.promo.collage} alt={s.promo.collageAlt} loading="lazy" decoding="async" />
@@ -501,6 +502,17 @@ const awardIcons: Record<string, string> = {
     animation: promo-spin 90s linear infinite;
   }
   @keyframes promo-spin { to { rotate: 360deg; } }
+  /* Desktop: one centred column on the right: headline on top, collage, then the reach line below. */
+  @media (min-width: 901px) {
+    .hero-promo { flex-direction: column; gap: 14px; }
+    .promo-copy { display: contents; }
+    .promo-title { order: 1; text-align: center; }
+    .promo-swoosh { order: 2; margin: -4px auto 0; }
+    .promo-collage { order: 3; width: clamp(150px, 15vw, 230px); }
+    .promo-line { order: 4; margin: 4px auto 0; padding: 0; border: 0; text-align: center; }
+    .promo-place { display: block; }
+    .hero-promo::before { inset: -12% -30%; }
+  }
   .hero-inner { position: relative; width: 100%; padding-block: 56px; pointer-events: none; }
   /* The title and line stay above the campaign layer. */
   .hero-inner { z-index: 2; }

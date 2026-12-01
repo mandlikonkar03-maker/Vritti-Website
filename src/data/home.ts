@@ -34,7 +34,8 @@ export const hero = {
         titleTop: "India's Biggest",
         titleBottom: 'Spiritual Gathering',
         reach: '21+ crore',
-        line: 'devotees at Haridwar Ardh Kumbh Mela 2027',
+        line: 'devotees at',
+        place: 'Haridwar Ardh Kumbh Mela 2027',
         collage: '/images/home/hero/kumbh-collage.webp',
         collageAlt: 'Vritti iMedia outdoor activations at the Kumbh Mela: kiosks, branded vans, hoardings and a lost & found centre around the Haridwar clock tower',
       },
@@ -45,8 +46,8 @@ export const hero = {
     alt: string;
     href?: string;
     linkLabel?: string;
-    /** Campaign shown on the right of the slide (top on phones): "Reach <reach> <line>" plus a round photo collage. */
-    promo?: { titleTop: string; titleBottom: string; reach: string; line: string; collage: string; collageAlt: string };
+    /** Campaign shown on the right of the slide (top on phones): headline on top, round photo collage, then "Reach <reach> <line> <place>". */
+    promo?: { titleTop: string; titleBottom: string; reach: string; line: string; place: string; collage: string; collageAlt: string };
   }[],
   text: 'Vritti Group is a diversified technology, media and marketing enterprise helping businesses grow through technology, innovation and market access.',
 };

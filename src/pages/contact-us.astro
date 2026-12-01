@@ -67,8 +67,8 @@ const offices = presence.offices.filter((o) => !o.hq);
 
 <style>
   .ct-hero {
-    /* Self-made banner in the About Us style: office map with routes from Pune (public/images/contact/hero.svg). */
-    background: #0661a9 url('/images/contact/hero.svg') center / cover no-repeat;
+    /* Self-made banner in the About Us style: (public/images/contact/hero.svg): flowing lines like About Us and Management, gold line with connection points. */
+    background: #0661a9 url('/images/contact/hero.svg') center 80% / cover no-repeat;
     color: #fff;
     min-height: clamp(240px, 28vw, 440px);
     display: flex;
@@ -76,6 +76,8 @@ const offices = presence.offices.filter((o) => !o.hq);
     text-align: center;
     padding: clamp(40px, 5vw, 80px) 0;
   }
+  /* Phones: keep the wave lines at the bottom, under the text. */
+  @media (max-width: 600px) { .ct-hero { background-position: center bottom; } }
   .ct-eyebrow {
     margin: 0 0 12px;
     color: #ffd08a;

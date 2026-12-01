@@ -71,7 +71,7 @@ export const footer = {
     { label: 'Awards', href: '/#awards' },
     { label: 'Vritti Foundation', href: '/#foundation' },
     { label: 'Newsroom', href: '/news' },
-    { label: 'Contact Us', href: '#' },
+    { label: 'Contact Us', href: '/contact-us' },
     { label: 'Downloads', href: '#' },
   ],
   legal: [

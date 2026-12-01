@@ -10,6 +10,8 @@ export interface DemoRequest {
   mobile: string;
   message: string;
   product: string;
+  /** 'demo' (Request a Free Demo) or 'contact' (Contact Us page). */
+  kind: 'demo' | 'contact';
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -26,6 +28,7 @@ export function parseDemoRequest(input: Record<string, unknown>) {
     mobile: clean(input.mobile, 20),
     message: clean(input.message, 3000),
     product: clean(input.product, 60) || 'Ekatm ERP',
+    kind: input.kind === 'contact' ? 'contact' : 'demo',
   };
   const errors: Record<string, string> = {};
   if (!data.name) errors.name = 'Please enter your name.';
@@ -67,17 +70,18 @@ export async function deliverDemoRequest(req: DemoRequest, meta: { ip: string; u
       ['Email', req.email],
       ['Location', req.location],
       ['Mobile', req.mobile],
-      ['Product', req.product],
+      [req.kind === 'contact' ? 'Topic' : 'Product', req.product],
       ['Message', req.message || '—'],
       ['Received', record.receivedAt],
     ];
+    const heading = req.kind === 'contact' ? `New website enquiry: ${req.product}` : `New ${req.product} demo request`;
     await transporter.sendMail({
       from: env('SMTP_FROM') || env('SMTP_USER'),
       to,
       replyTo: `"${req.name.replace(/"/g, '')}" <${req.email}>`,
-      subject: `New ${req.product} demo request – ${req.name}`,
+      subject: `${heading} – ${req.name}`,
       text: rows.map(([k, v]) => `${k}: ${v}`).join('\n'),
-      html: `<h2 style="font-family:sans-serif">New ${escapeHtml(req.product)} demo request</h2>
+      html: `<h2 style="font-family:sans-serif">${escapeHtml(heading)}</h2>
         <table style="font-family:sans-serif;border-collapse:collapse">${rows
           .map(([k, v]) => `<tr><td style="padding:6px 12px;color:#555;vertical-align:top"><b>${k}</b></td>
             <td style="padding:6px 12px;white-space:pre-wrap">${escapeHtml(v)}</td></tr>`)

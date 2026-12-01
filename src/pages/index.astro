@@ -366,12 +366,12 @@ const awardIcons: Record<string, string> = {
         a.tabIndex = on ? 0 : -1;
       });
     };
-    // A slide with a long text (Marketing) stays up twice as long so it can be read.
+    // A slide with a long text (Marketing) stays up a little longer (8s instead of 5s) so it can be read.
     const tick = () =>
       setTimeout(() => {
         show((current + 1) % words.length);
         tick();
-      }, texts[current]?.classList.contains('is-long') ? delay * 2 : delay);
+      }, texts[current]?.classList.contains('is-long') ? delay * 1.6 : delay);
     if (words.length > 1) tick();
   }
 

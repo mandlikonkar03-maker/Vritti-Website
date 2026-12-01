@@ -30,7 +30,7 @@ export const hero = {
       image: '/images/home/hero/marketing-haridwar.jpg',
       alt: 'Temples and pilgrims along the Ganga at Har Ki Pauri ghat, Haridwar',
       // OM's Marketing text: shown under "Vritti Group | Marketing" while this slide is up.
-      text: 'Mindwave Media, the media and marketing division of ISO-certified Vritti Group, is a dynamic, full-service BTL activation agency powered by a team of over 100 creative professionals. Specialising in Urban and Rural Activations, Outdoor Advertising, Brand Consulting, CSR Initiatives, Events, and Social Media Campaigns, we deliver integrated 360-degree marketing solutions that help brands connect with audiences, expand their reach into untapped rural markets, and establish a strong presence across both digital and traditional platforms.',
+      text: 'Mindwave Media, the media wing of ISO-certified Vritti Solutions, is a 360-degree media and marketing agency backed by 100+ creative professionals. We specialise in Urban & Rural Activations, Outdoor Advertising, Brand Consulting, CSR, Events, and Digital Campaigns, helping brands expand their reach and build a strong presence across diverse markets.',
       // Kumbh Mela campaign shown over the photo (from OM's banner). The cluster photos are cut from that banner.
       promo: {
         titleTop: "India's Biggest",

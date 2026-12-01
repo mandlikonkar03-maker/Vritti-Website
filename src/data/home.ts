@@ -155,14 +155,15 @@ export const builtOverTime = {
 // Repeating strip between the blue bands.
 export const vrittiWay = 'The Vritti Way';
 
+// Icons: OM's line icons (CorelDRAW exports, cleaned) in public/images/home/values/.
 export const coreValues = {
   title: 'How we think',
   subtitle: 'Our core values.',
   values: [
-    { title: 'We see differently', text: 'We look beyond the obvious.' },
-    { title: 'We build boldly', text: 'We turn ideas into action.' },
-    { title: 'We own the outcome', text: 'We take responsibility for what we create.' },
-    { title: 'We keep moving', text: 'We never stop improving.' },
+    { title: 'We see differently', text: 'We look beyond the obvious.', icon: '/images/home/values/see-differently.svg' },
+    { title: 'We build boldly', text: 'We turn ideas into action.', icon: '/images/home/values/build-boldly.svg' },
+    { title: 'We own the outcome', text: 'We take responsibility for what we create.', icon: '/images/home/values/own-the-outcome.svg' },
+    { title: 'We keep moving', text: 'We never stop improving.', icon: '/images/home/values/keep-moving.svg' },
   ],
 };
 

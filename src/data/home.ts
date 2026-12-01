@@ -12,16 +12,21 @@ export const hero = {
   slides: [
     {
       word: 'Technology',
-      image: '/images/home/hero/technology.jpg',
-      alt: 'The Vritti Solutions team in the office',
+      // Developer at work in a modern office. Photo on Pexels (pexels.com/photo/36706460, Pexels licence:
+      // free for commercial use, no credit required).
+      image: '/images/home/hero/technology-developer.jpg',
+      alt: 'A software developer writing code on two monitors in an office',
       // While this word is showing, clicking the banner opens this page.
       href: '/technology/ekatm-erp',
       linkLabel: 'Technology: explore Ekatm ERP',
     },
     {
       word: 'Media',
-      image: '/images/home/hero/vritti-imedia.jpg',
-      alt: 'A rural Indian vegetable market',
+      // Indian bus terminal with rows of buses. Photo on Pexels (pexels.com/photo/15106175,
+      // Pexels licence: free for commercial use, no credit required).
+      image: '/images/home/hero/media-bus-stand.jpg',
+      alt: 'Buses lined up at a large Indian bus stand',
+      position: '60% 50%',
     },
     {
       word: 'Marketing',
@@ -58,6 +63,10 @@ export const hero = {
     alt: string;
     href?: string;
     linkLabel?: string;
+    /** Focus point of the photo (CSS object-position), e.g. '70% 50%'. */
+    position?: string;
+    /** Lit bus-shelter style ad panel shown on the right (top on phones). */
+    ad?: { eyebrow: string; titleTop: string; titleBottom: string; line: string };
     /** Line under the headline for this slide; slides without one show hero.text. */
     text?: string;
     /** Campaign shown on the right of the slide (top on phones): headline on top, cluster of photos (first one in the middle), then "Reach <reach> <line> <place>". */

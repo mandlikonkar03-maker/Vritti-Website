@@ -81,7 +81,7 @@ h1, h2, h3 { margin: 0; line-height: 1.2; font-weight: var(--fw-heading); letter
 }
 
 .section-title { font-size: var(--fs-h2); }
-.section-title--lg { font-size: clamp(24px, 2.3vw, 32px); }
+.section-title--lg { font-size: var(--fs-h2); } /* same size as every other section heading (was up to 32px) */
 .section-head { margin-bottom: var(--section-head-gap); }
 .section-head .eyebrow { margin-top: 12px; }
 .section-head--center { text-align: center; }

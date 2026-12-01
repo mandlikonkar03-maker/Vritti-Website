@@ -154,7 +154,9 @@ const headlines = p.headlines ?? [];
     gap: 40px 32px;
   }
   @media (max-width: 1000px) { .headline-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .headline a { color: var(--g-ink); text-decoration: none; display: block; }
+  /* position: relative keeps the hidden "(opens in a new tab)" text inside the card, so the
+     swipeable phone row cannot widen the page sideways. */
+  .headline a { position: relative; color: var(--g-ink); text-decoration: none; display: block; }
   .headline p { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: var(--g-text); }
   .headline a:hover p { color: var(--g-blue); }
   .headline--article .headline-thumb > img { transition: transform 0.4s; object-position: center 20%; }

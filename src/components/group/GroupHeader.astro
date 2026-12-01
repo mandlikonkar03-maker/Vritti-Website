@@ -155,6 +155,9 @@ const isCurrent = (href: string) => !href.includes('#') && (current === href || 
     top: 0;
     z-index: 50;
     box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
+    /* The closed Business menu sits past the right edge until it opens; clip it so the
+       page is never wider than the window. */
+    overflow-x: clip;
   }
   .g-header-inner {
     display: flex;

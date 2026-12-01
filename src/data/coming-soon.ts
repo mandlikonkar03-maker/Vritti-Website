@@ -61,6 +61,12 @@ export const comingSoon: ComingSoon[] = [
     logoWidth: 240,
   },
   {
+    slug: 'audiowala-bus-stand',
+    name: 'Audiowala Bus Stand',
+    group: 'Rural Marketing',
+    text: 'Audio advertising at bus stands across Maharashtra by Vritti iMedia, starting at Swargate, Pune.',
+  },
+  {
     slug: 'mindwave-media',
     name: 'Mindwave Media',
     group: 'Media',

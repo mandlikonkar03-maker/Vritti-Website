@@ -194,7 +194,7 @@ export const builtOverTime = {
   stats: [
     { value: '20', plus: true, label: ['Years in', 'industry'], big: true },
     { value: '12,999', plus: true, label: ['Clients'] },
-    { value: '112+', label: ['Awards &', 'recognition'] },
+    { value: '112', plus: true, label: ['Awards &', 'recognition'] },
   ],
 };
 

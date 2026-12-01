@@ -191,9 +191,8 @@ const awardIcons: Record<string, string> = {
       <ul class="bot-stats">
         {builtOverTime.stats.map((st) => (
           <li class:list={['stat', st.big && 'stat--big']}>
-            <span class="stat-value" data-count>{st.value}</span>
+            <span class="stat-value"><span data-count>{st.value}</span>{st.plus && <span class="stat-plus" aria-hidden="true">+</span>}</span>
             <span class="stat-label">
-              {st.plus && <span class="stat-plus">+</span>}
               {st.label.map((l) => <span>{l}</span>)}
             </span>
           </li>
@@ -837,8 +836,8 @@ const awardIcons: Record<string, string> = {
     align-self: stretch;
     padding-bottom: 0.3em;
   }
-  .stat-plus { font-size: 1.05em; line-height: 0.8; margin-bottom: auto; padding-top: 0.15em; }
-  .stat:not(.stat--big) .stat-plus { margin-bottom: 0.1em; }
+  .stat-value { display: inline-flex; align-items: baseline; }
+  .stat-plus { font-size: 1.15em; font-weight: 700; line-height: 1; margin-left: 0.04em; }
 
   /* "The Vritti Way" strip: slow, endless scroll */
   .way {

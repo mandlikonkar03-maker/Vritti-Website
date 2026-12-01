@@ -25,10 +25,20 @@ export const hero = {
     },
     {
       word: 'Marketing',
-      image: '/images/home/hero/mindwave-media.jpg',
-      alt: 'Mindwave Media on stage at a marketing awards night',
+      // OM's Haridwar Ardh Kumbh Mela 2027 banner (right part of it; the banner has its own text).
+      image: '/images/home/hero/marketing-kumbh.jpg',
+      alt: "India's Biggest Spiritual Gathering: reach 21+ crore devotees at Haridwar Ardh Kumbh Mela 2027",
+      banner: true,
     },
-  ] as { word: string; image: string; alt: string; href?: string; linkLabel?: string }[],
+  ] as {
+    word: string;
+    image: string;
+    alt: string;
+    href?: string;
+    linkLabel?: string;
+    /** A designed banner with its own text: shown whole on the right (below the text on phones), not darkened or cropped. */
+    banner?: boolean;
+  }[],
   text: 'Vritti Group is a diversified technology, media and marketing enterprise helping businesses grow through technology, innovation and market access.',
 };
 

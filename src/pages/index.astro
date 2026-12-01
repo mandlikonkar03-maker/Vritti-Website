@@ -38,16 +38,22 @@ const awardIcons: Record<string, string> = {
   <!-- Hero: "Vritti Group | <word>", the word and its backdrop change every few seconds -->
   <section class="hero" data-hero data-interval={hero.interval}>
     <div class="hero-bgs" aria-hidden="true">
-      {hero.slides.map((s, i) => (
-        <img
-          class:list={['hero-bg', { 'is-active': i === 0 }]}
-          src={s.image}
-          alt=""
-          loading={i === 0 ? 'eager' : 'lazy'}
-          fetchpriority={i === 0 ? 'high' : 'auto'}
-          decoding="async"
-        />
-      ))}
+      {hero.slides.map((s, i) =>
+        s.banner ? (
+          <div class:list={['hero-bg', 'hero-bg--banner', { 'is-active': i === 0 }]}>
+            <div class="hero-banner" style={`background-image: url('${s.image}')`}></div>
+          </div>
+        ) : (
+          <img
+            class:list={['hero-bg', { 'is-active': i === 0 }]}
+            src={s.image}
+            alt=""
+            loading={i === 0 ? 'eager' : 'lazy'}
+            fetchpriority={i === 0 ? 'high' : 'auto'}
+            decoding="async"
+          />
+        ),
+      )}
     </div>
     {hero.slides.map((s, i) =>
       s.href ? (
@@ -389,7 +395,31 @@ const awardIcons: Record<string, string> = {
       linear-gradient(90deg, rgba(4, 30, 58, 0.88) 0%, rgba(4, 30, 58, 0.62) 45%, rgba(4, 30, 58, 0.25) 100%),
       linear-gradient(0deg, rgba(4, 30, 58, 0.45), transparent 40%);
   }
+  /* Banner slide (Marketing): the banner has its own text, so it sits whole on the right half,
+     above the darkening layer, on a blue that matches its background. Edges fade softly into that blue. */
+  .hero-bg--banner { z-index: 1; background: linear-gradient(180deg, #003265 0%, #04467f 100%); }
+  .hero-banner {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    width: 52%;
+    aspect-ratio: 960 / 533;
+    translate: 0 -50%;
+    background: center / cover no-repeat;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%), linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 10%), linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
   .hero-inner { position: relative; width: 100%; padding-block: 56px; pointer-events: none; }
+  /* The title and line stay on top of the banner slide too. */
+  .hero-inner { z-index: 1; }
+  @media (max-width: 900px) {
+    /* Phones and tablets: banner across the top, text at the bottom as on the other slides.
+       The top padding keeps the hero tall enough that the two never overlap. */
+    .hero .hero-inner { padding-top: calc(100vw * 533 / 960 + 12px); }
+    .hero-banner { top: 0; width: 100%; translate: none; }
+  }
   /* Full-banner link, shown only while its word is on screen. */
   .hero-link { position: absolute; inset: 0; z-index: 2; display: none; }
   .hero-link.is-active { display: block; }
@@ -427,6 +457,8 @@ const awardIcons: Record<string, string> = {
     font-weight: 500;
     color: rgba(255, 255, 255, 0.9);
   }
+  /* Keep the line clear of the banner's own text on narrow desktops. */
+  @media (min-width: 901px) { .hero-text { max-width: min(560px, 44vw); } }
   .hero-dots { display: flex; gap: 8px; margin-top: clamp(24px, 2.6vw, 40px); }
   .hero-dot {
     width: 28px;

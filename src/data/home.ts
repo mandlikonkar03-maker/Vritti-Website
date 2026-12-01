@@ -321,14 +321,6 @@ export const groupNav: NavItem[] = [
           { label: 'AdatSoft', href: '/business/adatsoft' },
         ],
       },
-      {
-        label: 'IT Services',
-        href: '/business/it-services', // "Website will be live soon" page for now
-        items: [
-          { label: 'UI UX Designing', href: '/business/ui-ux-designing' },
-          { label: 'Website Designing', href: '/business/website-designing' },
-        ],
-      },
       // "Website will be live soon" pages until these businesses' own pages exist.
       { label: 'Rural Marketing', href: '/business/vritti-imedia', items: [{ label: 'Audiowala Bus Stand', href: '/business/audiowala-bus-stand' }] },
       { label: 'Media', href: '/business/mindwave-media', items: [{ label: 'Mindwave Media', href: '/business/mindwave-media' }] },
